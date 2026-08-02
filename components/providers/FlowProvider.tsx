@@ -284,13 +284,15 @@ export function FlowProvider({ children }: { children: ReactNode }) {
   }, [clarifications, extraction, persistState, persistUi, router, state]);
 
   const begin = useCallback(() => {
+    if (storageStatus === "ready") { memoryCache.notice = null; setNotice(null); }
     if (!state) persistState(blankState("start"));
     router.push("/policy");
-  }, [persistState, router, state]);
+  }, [persistState, router, state, storageStatus]);
 
   const selectPersona = useCallback((id: CurrentPolicySampleId) => {
     const sample = CURRENT_POLICY_SAMPLES.find((candidate) => candidate.id === id);
     if (!sample) return;
+    if (storageStatus === "ready") { memoryCache.notice = null; setNotice(null); }
     const current = state ?? blankState("policy");
     persistState({
       ...current,
@@ -305,7 +307,7 @@ export function FlowProvider({ children }: { children: ReactNode }) {
     setClarifications({});
     persistUi(parsed, {});
     router.push("/extraction");
-  }, [persistState, persistUi, router, state]);
+  }, [persistState, persistUi, router, state, storageStatus]);
 
   const updatePolicyAmount = useCallback((key: "annualPremiumCents" | "deductibleCents", value: number) => {
     setExtraction((current) => {
