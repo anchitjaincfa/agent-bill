@@ -10,6 +10,10 @@ Agent Bill is developed in small, reviewable pull requests.
 
 Do not add analytics, remote fonts, third-party browser calls, cookies, or public API routes without an explicit privacy and security review.
 
+## TypeScript compatibility
+
+The application typechecks with TypeScript 7.0.2 through the `@typescript/native` npm alias. TypeScript 7.0 does not expose a JavaScript API, so the `typescript` package name intentionally aliases `@typescript/typescript6@6.0.2` for API consumers such as typescript-eslint. Keep both exact pins until TypeScript 7.1 and the lint ecosystem support the new API.
+
 ## Quality checks
 
 Before requesting review, run:

@@ -2,25 +2,25 @@ export default function Home() {
   return (
     <main className="page-shell" id="main-content">
       <section className="hero" aria-labelledby="page-title">
-        <p className="eyebrow">Private by design</p>
-        <h1 id="page-title">Agent Bill</h1>
+        <p className="eyebrow">Fictional insurance comparison</p>
+        <h1 id="page-title">See how your priorities change the order.</h1>
         <p className="hero-copy">
-          The secure foundation is ready. Product workflows, data sources, and
-          billing intelligence will land here without exposing the workspace to
-          indexing or third-party services.
+          Agent Bill is a transparent prototype for comparing sample insurance
+          offers. Adjust explicit priorities and see exactly why the fictional
+          ordering changes.
         </p>
-        <ul className="status-list" aria-label="Foundation status">
+        <ul className="status-list" aria-label="Prototype principles">
           <li>
-            <strong>Secure</strong>
-            Nonced scripts and restrictive browser policies.
+            <strong>Transparent</strong>
+            Every ordering change is tied to a visible priority.
+          </li>
+          <li>
+            <strong>Fictional</strong>
+            Companies, prices, and offers are sample data only.
           </li>
           <li>
             <strong>Private</strong>
-            Search indexing and external calls are disabled.
-          </li>
-          <li>
-            <strong>Ready</strong>
-            Typed, tested, and prepared for product work.
+            Indexing and third-party browser services are disabled.
           </li>
         </ul>
       </section>

@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     default: "Agent Bill",
     template: "%s | Agent Bill"
   },
-  description: "A private workspace for turning agent activity into a clear, auditable bill.",
+  description: "A transparent, fictional insurance-comparison prototype that shows how explicit priorities change the ordering of sample offers.",
   applicationName: "Agent Bill",
   robots: {
     index: false,
