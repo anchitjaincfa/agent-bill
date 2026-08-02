@@ -1,3 +1,5 @@
+"use client";
+
 import { OfferCardBadge } from "../disclosure/OfferCardBadge";
 import { Button } from "../ui/Button";
 import { Card, CardBody, CardFooter, CardHeader } from "../ui/Card";
@@ -34,7 +36,7 @@ export function PolicyCard({
               </p>
               <h3 className="mt-1 text-xl font-bold tracking-tight">{offer.planName}</h3>
             </div>
-            <OfferCardBadge />
+            <OfferCardBadge fictionalCarrier={offer.fictionalCarrier} />
           </div>
         </CardHeader>
         <CardBody>

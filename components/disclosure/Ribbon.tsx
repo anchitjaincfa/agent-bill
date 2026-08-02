@@ -1,20 +1,17 @@
-import type { HTMLAttributes } from "react";
-import { cn } from "../ui/cn";
-
-export interface RibbonProps extends HTMLAttributes<HTMLDivElement> {
+export interface RibbonProps {
   compact?: boolean;
 }
-export function Ribbon({ compact = false, className, ...props }: RibbonProps) {
+
+export function Ribbon({ compact = false }: RibbonProps) {
   return (
     <div
       data-testid="disclosure-ribbon"
       role="note"
-      className={cn(
-        "border-b border-amber-300 bg-amber-50 text-center font-semibold text-amber-950",
-        compact ? "px-3 py-1.5 text-xs" : "px-4 py-2.5 text-sm",
-        className,
-      )}
-      {...props}
+      className={
+        compact
+          ? "border-b border-amber-300 bg-amber-50 px-3 py-1.5 text-center text-xs font-semibold text-amber-950"
+          : "border-b border-amber-300 bg-amber-50 px-4 py-2.5 text-center text-sm font-semibold text-amber-950"
+      }
     >
       Fictional demo — educational comparison only. Not a quote or insurance advice.
     </div>

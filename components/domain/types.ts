@@ -1,3 +1,5 @@
+export type PriorityWeight = 0 | 1 | 3;
+
 export interface FictionalOffer {
   id: string;
   fictionalCarrier: string;
@@ -30,5 +32,5 @@ export interface PriorityValue {
   id: string;
   label: string;
   description: string;
-  weight: number;
+  weight: PriorityWeight;
 }

@@ -33,7 +33,7 @@ export function CompareAcknowledgement({
       <span>
         <span className="block text-sm font-bold">I understand this comparison is fictional</span>
         <span id={descriptionId} className="mt-1 block text-sm leading-5">
-          It is an educational illustration, not a quote, recommendation, coverage determination, or insurance advice.
+          It is an educational illustration, not a quote, coverage determination, or insurance advice.
         </span>
       </span>
     </label>

@@ -2,25 +2,31 @@
 
 The prototype is an educational interface made entirely from deterministic fictional values. Disclosure is a product invariant, not optional page copy.
 
-## Two independent disclosure channels
+## Channel 1: in-flow disclosure
 
-1. **In-flow disclosure** stays in the normal document flow, is readable by assistive technology, and survives responsive reflow. It uses exactly four stable test-ID values:
-   - `disclosure-ribbon`
-   - `disclosure-offer-card-badge`
-   - `disclosure-compare-acknowledgement`
-   - `disclosure-score-explainer`
-2. **Print disclosure** is rendered by `PrintWatermark` only when print media is active. It uses `data-disclosure-channel="print-watermark"`, not a fifth test ID. Its repeated message makes a printed or PDF-exported screen unmistakably fictional even when surrounding navigation is absent.
+In-flow disclosure stays in the normal document flow, is readable by assistive technology, and survives responsive reflow. It uses exactly four stable test-ID values:
 
-Both channels are required because a print-only watermark cannot replace accessible on-screen disclosure, and ordinary page copy can be separated from a printout.
+- `disclosure-ribbon`
+- `disclosure-offer-card-badge`
+- `disclosure-compare-acknowledgement`
+- `disclosure-score-explainer`
+
+No fifth `disclosure-*` test-ID value may be introduced.
+
+## Channel 2: print rendering
+
+`PrintWatermark` is channel 2's print rendering. It uses `data-disclosure-channel="print-watermark"`, not a test ID. The watermark makes a printed or PDF-exported screen unmistakably fictional when surrounding navigation is absent.
+
+Channel 2 does not replace accessible channel 1 disclosure. It renders the same fictional-demo limitation in a medium-specific form.
 
 ## Placement contract
 
 - Render `Ribbon` near the start of the page, before the first demo offer.
-- Every standalone offer surface must render its own visible fictional marker. `PolicyCard` enforces this by always including `OfferCardBadge`; it cannot be disabled through props.
-- Comparison controls must place `CompareAcknowledgement` immediately before the action that enters or reveals a comparison. Consumers gate that action on its controlled `checked` value.
-- Every visible aggregate score or ordering must be adjacent to `ScoreExplainer`. The explainer states the input, weighting, normalization, and limitations in plain language.
-- Render one `PrintWatermark` at the page shell level. Do not hide it with component state.
-- Tables repeat “Fictional offer” in their own headers or rows so clipping or horizontal scrolling does not remove the meaning.
+- Every standalone offer surface must render its own visible marker with the exact text `DEMO - NOT A QUOTE` and its fictional carrier name. `PolicyCard` enforces this through a required `OfferCardBadge`; neither component exposes an opt-out prop.
+- Comparison controls place `CompareAcknowledgement` immediately before the action that enters or reveals a comparison. Consumers gate that action on its controlled `checked` value.
+- Every visible aggregate score or ordering is adjacent to `ScoreExplainer`. The explainer states the input, ordinal mapping, normalization, and limitations in plain language.
+- Render one `PrintWatermark` at the page shell level. It has no visibility or content override props.
+- Tables repeat `DEMO - NOT A QUOTE` and the fictional carrier in their own rows so clipping or horizontal scrolling does not remove the meaning.
 
 ## Standalone fictional-offer invariant
 
@@ -36,9 +42,11 @@ Use `data-fictional-offer="<fixture-id>"` on the offer container for automated a
 
 ## Calculation invariant
 
-- Calculations use only deterministic fixture values and the weights visible in the interface.
+- Priority choices are ordinal: `Not = 0`, `Somewhat = 1`, and `Very = 3`.
+- The interface exposes each priority's normalized percentage separately from its raw ordinal value.
+- Calculations use only deterministic fixture values and visible normalized weights.
 - Weight normalization, tie-breaking, and numeric bounds are explicit and stable.
-- A score describes a calculation, not policy quality, coverage certainty, eligibility, or user suitability.
+- A score describes a calculation, not policy quality, coverage certainty, eligibility, advice, or user suitability.
 - Changing an input updates the explanation and result without a network request.
 - Zero total weight returns a stable zero instead of `NaN` or infinity.
 - Equal-value ranges use a neutral component value, avoiding division by zero.
@@ -60,7 +68,7 @@ Use `data-fictional-offer="<fixture-id>"` on the offer container for automated a
 - Color is never the only disclosure or status signal.
 - Dialog cancellation, close buttons, headings, descriptions, and focus behavior use the native modal API.
 - Tables include captions and real row/column headers.
-- Range controls expose labels, descriptions, current values, and live normalized totals.
+- Ordinal radio controls expose labels, descriptions, checked state, and normalized shares.
 - Motion is limited to short color/opacity transitions and can be disabled by the visual harness.
 
 ## Consumer checklist
@@ -68,10 +76,10 @@ Use `data-fictional-offer="<fixture-id>"` on the offer container for automated a
 Before merging an integration, confirm:
 
 - all four in-flow disclosure test-ID values appear and no fifth `disclosure-*` value exists;
-- each `[data-fictional-offer]` has visible and accessible fictional text;
+- each `[data-fictional-offer]` has visible and accessible `DEMO - NOT A QUOTE` plus its fictional carrier;
 - score and comparison explanations remain adjacent at mobile and desktop widths;
 - comparison entry is gated by explicit acknowledgement;
-- the print watermark is visible in print emulation and absent from screen layout;
+- channel 2's watermark is visible in print emulation and absent from screen layout;
 - keyboard navigation reaches every interactive control in a logical order;
 - no interaction sends a request or persists personal data; and
 - screenshots at 390 px and 1440 px show no clipped disclosure.

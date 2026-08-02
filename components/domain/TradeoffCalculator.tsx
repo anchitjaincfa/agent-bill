@@ -13,12 +13,12 @@ import {
   TableHeaderCell,
 } from "../ui/Table";
 import { PriorityPicker } from "./PriorityPicker";
-import type { FictionalOffer, PriorityValue } from "./types";
+import type { FictionalOffer, PriorityValue, PriorityWeight } from "./types";
 
 export interface TradeoffWeights {
-  monthlyCost: number;
-  deductible: number;
-  coverageBreadth: number;
+  monthlyCost: PriorityWeight;
+  deductible: PriorityWeight;
+  coverageBreadth: PriorityWeight;
 }
 export interface TradeoffCalculatorProps {
   offers: readonly FictionalOffer[];
@@ -26,9 +26,9 @@ export interface TradeoffCalculatorProps {
 }
 
 const defaults: TradeoffWeights = {
-  monthlyCost: 40,
-  deductible: 30,
-  coverageBreadth: 30,
+  monthlyCost: 3,
+  deductible: 1,
+  coverageBreadth: 1,
 };
 
 function normalize(value: number, min: number, max: number): number {
@@ -50,7 +50,7 @@ export function TradeoffCalculator({ offers, initialWeights }: TradeoffCalculato
     const maxPremium = Math.max(...premiums);
     const minDeductible = Math.min(...deductibles);
     const maxDeductible = Math.max(...deductibles);
-    const totalWeight = Math.max(0, weights.monthlyCost) + Math.max(0, weights.deductible) + Math.max(0, weights.coverageBreadth);
+    const totalWeight = weights.monthlyCost + weights.deductible + weights.coverageBreadth;
 
     return offers
       .map((offer) => {
@@ -58,18 +58,18 @@ export function TradeoffCalculator({ offers, initialWeights }: TradeoffCalculato
         const deductibleValue = 100 - normalize(offer.annualDeductible, minDeductible, maxDeductible);
         const coverageValue = Math.min(100, Math.max(0, offer.coverageScore));
         const points =
-          costValue * Math.max(0, weights.monthlyCost) +
-          deductibleValue * Math.max(0, weights.deductible) +
-          coverageValue * Math.max(0, weights.coverageBreadth);
+          costValue * weights.monthlyCost +
+          deductibleValue * weights.deductible +
+          coverageValue * weights.coverageBreadth;
         return { offer, score: totalWeight === 0 ? 0 : Math.round(points / totalWeight) };
       })
       .sort((a, b) => b.score - a.score || a.offer.id.localeCompare(b.offer.id));
   }, [offers, weights]);
 
   const pickerValues: PriorityValue[] = [
-    { id: "monthlyCost", label: "Lower fictional monthly cost", description: "Gives more weight to lower displayed premium values.", weight: weights.monthlyCost },
-    { id: "deductible", label: "Lower fictional deductible", description: "Gives more weight to lower displayed deductible values.", weight: weights.deductible },
-    { id: "coverageBreadth", label: "Illustrated coverage breadth", description: "Gives more weight to the supplied fictional coverage score.", weight: weights.coverageBreadth },
+    { id: "monthlyCost", label: "Lower fictional monthly cost", description: "Controls the visible weight for lower displayed premium values.", weight: weights.monthlyCost },
+    { id: "deductible", label: "Lower fictional deductible", description: "Controls the visible weight for lower displayed deductible values.", weight: weights.deductible },
+    { id: "coverageBreadth", label: "Illustrated coverage breadth", description: "Controls the visible weight for the supplied fictional coverage score.", weight: weights.coverageBreadth },
   ];
 
   return (
@@ -87,7 +87,7 @@ export function TradeoffCalculator({ offers, initialWeights }: TradeoffCalculato
           <PriorityPicker
             values={pickerValues}
             onChange={(next) => {
-              const byId = Object.fromEntries(next.map((item) => [item.id, item.weight]));
+              const byId = Object.fromEntries(next.map((item) => [item.id, item.weight])) as Record<string, PriorityWeight>;
               setWeights({
                 monthlyCost: byId.monthlyCost ?? 0,
                 deductible: byId.deductible ?? 0,
@@ -121,7 +121,9 @@ export function TradeoffCalculator({ offers, initialWeights }: TradeoffCalculato
                   <TableCell className="font-bold tabular-nums">{index + 1}</TableCell>
                   <TableHeaderCell scope="row">
                     {offer.planName}
-                    <span className="block text-xs font-semibold text-violet-800">Fictional demo offer</span>
+                    <span className="block text-xs font-semibold text-violet-800">
+                      DEMO - NOT A QUOTE · {offer.fictionalCarrier} is fictional
+                    </span>
                   </TableHeaderCell>
                   <TableCell>{dollars(offer.monthlyPremium)}</TableCell>
                   <TableCell>{dollars(offer.annualDeductible)}</TableCell>
@@ -138,7 +140,10 @@ export function TradeoffCalculator({ offers, initialWeights }: TradeoffCalculato
           Cost and deductible values are scaled only against the fictional offers currently shown; lower values receive higher component points. Coverage uses the supplied demo score.
         </p>
         <p>
-          The visible weights are normalized, component points are added, and ties use a stable fixture ID. This ordering is not a quote, quality judgment, or coverage determination.
+          Not, Somewhat, and Very map to raw weights 0, 1, and 3. The normalized visible shares drive the calculation; ties use a stable fixture ID.
+        </p>
+        <p>
+          This ordering is not a quote, quality judgment, coverage determination, or advice.
         </p>
       </ScoreExplainer>
     </section>

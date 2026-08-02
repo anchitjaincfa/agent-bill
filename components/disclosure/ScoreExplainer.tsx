@@ -21,7 +21,7 @@ export function ScoreExplainer({ children, className }: ScoreExplainerProps) {
               Scores use only the fictional values and priorities shown on this page. Changing a priority can change the displayed order.
             </p>
             <p>
-              A score is not a quote, quality judgment, coverage determination, recommendation, or prediction of eligibility.
+              A score is not a quote, quality judgment, coverage determination, advice, or prediction of eligibility.
             </p>
           </>
         )}

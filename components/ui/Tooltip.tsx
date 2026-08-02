@@ -1,17 +1,24 @@
-import { useId, type ReactNode } from "react";
+import { cloneElement, useId, type ReactElement, type ReactNode } from "react";
 import { cn } from "./cn";
+
+interface TooltipTriggerProps {
+  "aria-describedby"?: string;
+}
 
 export interface TooltipProps {
   content: ReactNode;
-  children: ReactNode;
+  children: ReactElement<TooltipTriggerProps>;
   className?: string;
   side?: "top" | "bottom";
 }
+
 export function Tooltip({ content, children, className, side = "top" }: TooltipProps) {
   const tooltipId = useId();
+  const describedBy = [children.props["aria-describedby"], tooltipId].filter(Boolean).join(" ");
+
   return (
     <span className={cn("group relative inline-flex", className)}>
-      <span aria-describedby={tooltipId} className="inline-flex">{children}</span>
+      {cloneElement(children, { "aria-describedby": describedBy })}
       <span
         id={tooltipId}
         role="tooltip"
@@ -20,7 +27,9 @@ export function Tooltip({ content, children, className, side = "top" }: TooltipP
           "group-hover:opacity-100 group-focus-within:opacity-100",
           side === "top" ? "bottom-[calc(100%+0.5rem)]" : "top-[calc(100%+0.5rem)]",
         )}
-      >{content}</span>
+      >
+        {content}
+      </span>
     </span>
   );
 }

@@ -1,5 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
+export const visualDisclosureHarnessPath = "/__visual__/disclosure";
+
 export const disclosureTestIds = [
   "disclosure-ribbon",
   "disclosure-offer-card-badge",
@@ -37,6 +39,7 @@ export async function assertDisclosureContract(page: Page): Promise<void> {
   const fictionalOffers = page.locator("[data-fictional-offer]");
   expect(await fictionalOffers.count()).toBeGreaterThan(0);
   for (let index = 0; index < await fictionalOffers.count(); index += 1) {
+    await expect(fictionalOffers.nth(index)).toContainText(/DEMO - NOT A QUOTE/i);
     await expect(fictionalOffers.nth(index)).toContainText(/fictional/i);
   }
 
