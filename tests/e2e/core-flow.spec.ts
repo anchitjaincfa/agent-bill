@@ -25,6 +25,8 @@ test("completes the guarded flow and renders all eight scored offers", async ({ 
   await priorityGroups.nth(0).getByText("1st", { exact: true }).click();
   await priorityGroups.nth(1).getByText("2nd", { exact: true }).click();
   await priorityGroups.nth(2).getByText("3rd", { exact: true }).click();
+  const collisionMustHave = page.getByRole("checkbox", { name: "Collision", exact: true });
+  await collisionMustHave.check();
   await page.getByRole("button", { name: "Review acknowledgement" }).click();
 
   const showOffers = page.getByRole("button", { name: "Show all eight offers" });
@@ -33,9 +35,19 @@ test("completes the guarded flow and renders all eight scored offers", async ({ 
   await expect(showOffers).toBeEnabled();
   await showOffers.click();
   await expect(page.getByTestId("offer-card")).toHaveCount(8);
-  await expect(page.getByTestId("edge-zero-must-have")).toBeVisible();
   await expect(page.getByTestId("disclosure-offer-card-badge")).toHaveCount(8);
   await expect(page.getByTestId("disclosure-score-explainer")).toHaveCount(1);
+
+  await page.getByRole("link", { name: "Change priorities" }).click();
+  await expect(page).toHaveURL(/\/priorities$/);
+  await expect(priorityGroups.nth(0).getByRole("radio").nth(0)).toBeChecked();
+  await expect(priorityGroups.nth(1).getByRole("radio").nth(1)).toBeChecked();
+  await expect(priorityGroups.nth(2).getByRole("radio").nth(2)).toBeChecked();
+  await expect(collisionMustHave).toBeChecked();
+  await page.getByRole("button", { name: "Review acknowledgement" }).click();
+  await page.getByTestId("disclosure-compare-acknowledgement").getByRole("checkbox").check();
+  await showOffers.click();
+  await expect(page.getByTestId("offer-card")).toHaveCount(8);
 
   const orders = await page.getByTestId("offer-card").locator("text=/Order [1-8]/").allTextContents();
   expect(new Set(orders).size).toBe(8);
