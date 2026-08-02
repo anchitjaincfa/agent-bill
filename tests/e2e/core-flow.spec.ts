@@ -40,6 +40,8 @@ test("completes the guarded flow and renders all eight scored offers", async ({ 
 
   await page.getByRole("link", { name: "Change priorities" }).click();
   await expect(page).toHaveURL(/\/priorities$/);
+  await page.reload();
+  await expect(page).toHaveURL(/\/priorities$/);
   await expect(priorityGroups.nth(0).getByRole("radio").nth(0)).toBeChecked();
   await expect(priorityGroups.nth(1).getByRole("radio").nth(1)).toBeChecked();
   await expect(priorityGroups.nth(2).getByRole("radio").nth(2)).toBeChecked();

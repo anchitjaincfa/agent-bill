@@ -35,13 +35,13 @@ test("computed foreground and background colors meet axe contrast ratios", async
   }
 });
 
-test("hidden radio-card controls expose a visible focus cue", async ({ page }) => {
+test("stateful critical surfaces have visible focus cues and no automated WCAG A or AA violations", async ({ page }) => {
   await page.goto("/start");
   await page.getByRole("button", { name: /start the walkthrough/i }).click();
   await page.getByRole("button", { name: "Use this scenario" }).first().click();
   await page.getByRole("button", { name: /clarify context/i }).click();
 
-  const firstClarification = page.locator('input[type="radio"][name="financed"]').first();
+  const firstClarification = page.locator( + %q~input[type=radio][name=financed]~ + ).first();
   await firstClarification.focus();
   const clarificationFocus = await firstClarification.evaluate((input) => {
     const label = input.closest("label");
@@ -57,8 +57,9 @@ test("hidden radio-card controls expose a visible focus cue", async ({ page }) =
   }
   await page.getByRole("button", { name: "Set priorities" }).click();
   await expect(page).toHaveURL(/\/priorities$/);
+  await expectNoViolations(page);
 
-  const firstRank = page.locator('input[name="rank-annualPremium"]').first();
+  const firstRank = page.locator( + %q~input[name=rank-annualPremium]~ + ).first();
   await firstRank.focus();
   const priorityFocus = await firstRank.evaluate((input) => {
     const label = input.closest("label");
@@ -68,4 +69,23 @@ test("hidden radio-card controls expose a visible focus cue", async ({ page }) =
   });
   expect(priorityFocus.style).not.toBe("none");
   expect(priorityFocus.width).toBeGreaterThanOrEqual(2);
+
+  const priorityGroups = page.locator("fieldset").filter({ has: page.locator( + %q~input[name^=rank-]~ + ) });
+  await priorityGroups.nth(0).getByText("1st", { exact: true }).click();
+  await priorityGroups.nth(1).getByText("2nd", { exact: true }).click();
+  await priorityGroups.nth(2).getByText("3rd", { exact: true }).click();
+  await page.getByRole("button", { name: "Review acknowledgement" }).click();
+  await expect(page).toHaveURL(/\/acknowledge$/);
+  await expectNoViolations(page);
+
+  await page.getByTestId("disclosure-compare-acknowledgement").getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Show all eight offers" }).click();
+  await expect(page).toHaveURL(/\/compare$/);
+  await expect(page.getByTestId("offer-card")).toHaveCount(8);
+  await expectNoViolations(page);
+
+  await page.getByRole("link", { name: "Inspect details" }).first().click();
+  await expect(page).toHaveURL(/\/offer\/[a-z0-9-]+$/);
+  await expect(page.getByRole("heading", { level: 1, name: /sample$/i })).toBeVisible();
+  await expectNoViolations(page);
 });
