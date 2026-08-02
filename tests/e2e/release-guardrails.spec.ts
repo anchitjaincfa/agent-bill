@@ -88,7 +88,7 @@ test("acknowledgement keeps completed progress and marks compare current", async
     await page.getByRole("radiogroup").nth(index).getByRole("radio").first().check({ force: true });
   }
   await page.getByRole("button", { name: "Set priorities" }).click();
-  await expect(page).toHaveURL(/\/priorities^@);
+  await expect(page).toHaveURL(/\/priorities$/);
   const groups = page.locator("fieldset").filter({ has: page.locator("input[name^='rank-']") });
   await groups.nth(0).getByText("1st", { exact: true }).click();
   await groups.nth(1).getByText("2nd", { exact: true }).click();
