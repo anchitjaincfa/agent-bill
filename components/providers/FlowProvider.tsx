@@ -206,7 +206,7 @@ export function FlowProvider({ children }: { children: ReactNode }) {
 
   const begin = useCallback(() => {
     if (!state) persistState(blankState("start"));
-    router.push("/start");
+    router.push("/policy");
   }, [persistState, router, state]);
 
   const selectPersona = useCallback((id: CurrentPolicySampleId) => {

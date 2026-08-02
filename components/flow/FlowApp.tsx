@@ -275,7 +275,7 @@ function EdgeState({ state }: { state: string | null }) {
 }
 
 function Compare({ edgeState }: { edgeState: string | null }) {
-  const { ranked, state, toggleOffer, currentPolicy } = useFlow();
+  const { ranked, state, toggleOffer, currentPolicy, go } = useFlow();
   const current = currentPolicy();
   return (
     <>
@@ -307,7 +307,7 @@ function Compare({ edgeState }: { edgeState: string | null }) {
           );
         })}
       </div>
-      <div className="mt-8 flex flex-wrap justify-between gap-3"><Link href="/priorities" className="font-bold text-white underline underline-offset-4">Change priorities</Link><Button size="lg" onClick={() => location.assign("/switching")}>Read the switching guide</Button></div>
+      <div className="mt-8 flex flex-wrap justify-between gap-3"><Link href="/priorities" className="font-bold text-white underline underline-offset-4">Change priorities</Link><Button size="lg" onClick={() => go("/switching")}>Read the switching guide</Button></div>
     </>
   );
 }
@@ -392,11 +392,12 @@ export function FlowApp({ route }: { route: AppRoute }) {
   const flow = useFlow();
   const [edgeState, setEdgeState] = useState<string | null>(null);
   useEffect(() => { setEdgeState(new URLSearchParams(window.location.search).get("state")); }, []);
-  useEffect(() => { flow.guard(route); }, [flow.hydrated, route]);
-  if (!flow.hydrated) return <FlowShell route={route}><Loading /></FlowShell>;
+  const { guard, hydrated } = flow;
+  useEffect(() => { guard(route); }, [guard, hydrated, route]);
+  if (!hydrated) return <FlowShell route={route}><Loading /></FlowShell>;
   let content;
-  if (route === "/") content=<WhatThisIs />;
-  else if (route === "/start" || route === "/policy") content=<PersonaPicker />;
+  if (route === "/" || route === "/start") content=<WhatThisIs />;
+  else if (route === "/policy") content=<PersonaPicker />;
   else if (route === "/extraction") content=<ExtractionReview />;
   else if (route === "/clarify") content=<Clarify />;
   else if (route === "/priorities") content=<Priorities />;
