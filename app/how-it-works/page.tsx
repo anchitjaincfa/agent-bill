@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 const steps = [
   {
     title: "Set explicit priorities",
-    copy: "Choose how strongly the fictional demo should emphasize premium, protection, and possible out-of-pocket cost. Each choice receives a visible ordinal value.",
+    copy: "Choose how strongly the fictional demo should emphasize annual premium, coverage match, and aggregate deductible. Each choice receives a visible ordinal value.",
   },
   {
     title: "Normalize the weights",

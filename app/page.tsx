@@ -14,7 +14,7 @@ const principles = [
   {
     number: "01",
     title: "Choose what matters",
-    copy: "Set visible priorities for price, protection, and out-of-pocket tradeoffs.",
+    copy: "Set visible priorities for annual premium, coverage match, and aggregate deductible.",
   },
   {
     number: "02",

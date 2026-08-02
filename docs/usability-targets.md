@@ -8,7 +8,7 @@ for a live quote.
 
 ## Suggested participant profile
 
-Recruit 6 to 8 adults who have compared or renewed auto insurance in the last two
+Recruit at least 8 adults who have compared or renewed auto insurance in the last two
 years. Include a mix of insurance confidence, device preference, age, and
 accessibility needs. Do not collect policy documents, account credentials,
 driver records, claim details, or other sensitive information.
@@ -29,8 +29,8 @@ driver records, claim details, or other sensitive information.
 2. Set priorities for a provided fictional scenario.
 3. Predict what may happen when one priority becomes more important.
 4. Change that priority and describe why the ordering changed.
-5. Compare two fictional offers and identify one protection tradeoff and one
-   out-of-pocket tradeoff.
+5. Compare two fictional offers and identify one coverage-match tradeoff and one
+   aggregate-deductible tradeoff.
 6. Find the definition of deductible and explain it in the participant's words.
 7. Identify whether the result is a quote, recommendation, or purchase option.
 8. Find where the proposed production boundary is documented.
@@ -39,19 +39,19 @@ driver records, claim details, or other sensitive information.
 
 A successful round should show:
 
-- at least 5 of 6 participants correctly identify the experience as a fictional
-  demo before starting the flow;
-- at least 5 of 6 can explain that visible priorities influence the ordering;
-- at least 4 of 6 can describe normalization or proportional influence without
-  being shown the answer;
-- every participant can find the score explanation and disclosure;
-- every participant rejects the statement that the first result is a
-  recommendation;
-- every participant identifies that no live quote, upload, purchase, carrier
-  connection, or licensed partner is available; and
-- at least 5 of 6 can name one meaningful coverage tradeoff after comparison.
+- at least 80% correctly identify the experience as a fictional demo before
+  starting the flow;
+- at least 80% explain that visible priorities influence the ordering;
+- at least 70% describe normalization or proportional influence without being
+  shown the answer;
+- at least 90% find the score explanation and disclosure, reject the claim that
+  the first result is a recommendation, and name a meaningful coverage-match or
+  aggregate-deductible tradeoff; and
+- zero participants finish the session believing that a live quote, upload,
+  purchase, carrier connection, or licensed partner is available.
 
-These are iteration thresholds, not statistically significant findings.
+Use at least eight completed sessions when applying these iteration thresholds.
+They are directional product criteria, not statistically significant findings.
 
 ## Behavioral and accessibility targets
 
