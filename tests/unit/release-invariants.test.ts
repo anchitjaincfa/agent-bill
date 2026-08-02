@@ -31,6 +31,7 @@ describe("release runtime invariants", () => {
       /\bXMLHttpRequest\b/,
       /\bWebSocket\b/,
       /\bEventSource\b/,
+      /\bMath\.random\s*\(/,
       /\bsendBeacon\b/,
       /<form[^>]*\baction\s*=/i,
       /\bhttps?:\/\//i,
