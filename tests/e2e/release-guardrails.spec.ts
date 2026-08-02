@@ -18,7 +18,7 @@ test("public routes render and security headers deny indexing and outbound conne
 
   const robots = await request.get("/robots.txt");
   expect(robots.status()).toBe(200);
-  expect(await robots.text()).toMatch(/User-agent: *\s+Disallow: \//);
+  expect(await robots.text()).toMatch(/User-agent: \*\s+Disallow: \//);
 });
 
 test("switching and renewal education remain directly accessible without session state", async ({ page }) => {
