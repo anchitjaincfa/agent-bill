@@ -51,7 +51,7 @@ export function FlowShell({ route, children }: { route: AppRoute; children: Reac
         ) : null}
       </header>
       <main id="main-content" className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-        {notice ? <Callout tone={storageStatus === "unavailable" ? "caution" : "info"} className="mb-6" data-testid="flow-notice">{notice}</Callout> : null}
+        {notice ? <Callout role="status" tone={storageStatus === "unavailable" ? "caution" : "info"} className="mb-6" data-testid="flow-notice">{notice}</Callout> : null}
         {children}
       </main>
       <footer className="border-t border-white/10 px-4 py-8 text-center text-xs leading-5 text-slate-500">
