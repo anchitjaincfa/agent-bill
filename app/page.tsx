@@ -1,7 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Card, CardBody, CardHeader } from "@/components/ui";
 import { SiteShell } from "@/components/site";
+
+export const metadata: Metadata = {
+  title: "Home",
+  description:
+    "Explore a transparent fictional insurance-comparison demo with visible priorities and calculations.",
+};
 
 const principles = [
   {
@@ -23,8 +30,8 @@ const principles = [
 
 export default function Home() {
   return (
-    <SiteShell>
-      <main id="main-content">
+    <SiteShell current="/">
+      <>
         <section className="relative overflow-hidden">
           <div
             aria-hidden="true"
@@ -63,7 +70,10 @@ export default function Home() {
               </p>
             </div>
 
-            <aside className="rounded-3xl border border-white/10 bg-white/[0.06] p-6 shadow-2xl shadow-black/20 sm:p-8">
+            <aside
+              aria-label="Demo at a glance"
+              className="rounded-3xl border border-white/10 bg-white/[0.06] p-6 shadow-2xl shadow-black/20 sm:p-8"
+            >
               <p className="text-sm font-black uppercase tracking-[0.14em] text-emerald-300">
                 What stays clear
               </p>
@@ -166,7 +176,7 @@ export default function Home() {
             </div>
           </div>
         </section>
-      </main>
+      </>
     </SiteShell>
   );
 }

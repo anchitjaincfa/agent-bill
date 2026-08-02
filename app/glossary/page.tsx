@@ -1,5 +1,13 @@
+import type { Metadata } from "next";
+
 import { Card, CardBody, CardHeader } from "@/components/ui";
 import { PageIntro, SiteShell } from "@/components/site";
+
+export const metadata: Metadata = {
+  title: "Glossary",
+  description:
+    "Plain-English insurance terms for an educational fictional comparison demo.",
+};
 
 const terms = [
   {
@@ -24,7 +32,7 @@ const terms = [
   },
   {
     term: "Uninsured motorist",
-    meaning: "Coverage that may help when a driver without enough insurance causes a covered loss. Available forms, limits, and requirements vary, so the policy wording matters.",
+    meaning: "Coverage that may help after an at-fault driver with no insurance causes covered injuries and, in some states, property damage. Underinsured motorist coverage is separate and may apply when that driver has insurance but not enough. Forms, limits, and requirements vary.",
   },
   {
     term: "Exclusions",
@@ -50,8 +58,8 @@ const terms = [
 
 export default function GlossaryPage() {
   return (
-    <SiteShell>
-      <main id="main-content">
+    <SiteShell current="/glossary">
+      <>
         <PageIntro
           eyebrow="Plain-English glossary"
           title="Useful insurance words, without the fine-print fog."
@@ -89,7 +97,7 @@ export default function GlossaryPage() {
             </p>
           </div>
         </section>
-      </main>
+      </>
     </SiteShell>
   );
 }

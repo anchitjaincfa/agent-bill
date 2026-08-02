@@ -1,5 +1,13 @@
+import type { Metadata } from "next";
+
 import { PageIntro, SiteShell, StatusToken } from "@/components/site";
 import type { BlueprintStatus } from "@/components/site";
+
+export const metadata: Metadata = {
+  title: "Proposed production blueprint",
+  description:
+    "A proposed capability boundary for discussion only; nothing is connected or built and no licensed partner is selected.",
+};
 
 const blueprintRows: ReadonlyArray<{
   capability: string;
@@ -50,8 +58,8 @@ const blueprintRows: ReadonlyArray<{
 
 export default function BlueprintPage() {
   return (
-    <SiteShell>
-      <main id="main-content">
+    <SiteShell current="/blueprint">
+      <>
         <PageIntro
           eyebrow="Production boundary"
           title="Proposed production blueprint - nothing connected or built"
@@ -88,23 +96,14 @@ export default function BlueprintPage() {
             <div className="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
               <div className="divide-y divide-slate-200">
                 {blueprintRows.map((row) => (
-                  <article
+                  <div
                     className="grid gap-4 p-5 sm:p-6 lg:grid-cols-[1fr_1.5fr_auto] lg:items-start"
                     key={row.capability}
                   >
                     <h3 className="font-black">{row.capability}</h3>
                     <p className="leading-7 text-slate-600">{row.description}</p>
-                    <StatusToken
-                      className={
-                        row.status === "IN DEMO"
-                          ? "border-emerald-700/30 bg-emerald-50 text-emerald-800"
-                          : row.status === "NOT BUILT"
-                            ? "border-amber-700/30 bg-amber-50 text-amber-900"
-                            : "border-violet-700/30 bg-violet-50 text-violet-900"
-                      }
-                      status={row.status}
-                    />
-                  </article>
+                    <StatusToken status={row.status} surface="light" />
+                  </div>
                 ))}
               </div>
             </div>
@@ -153,7 +152,7 @@ export default function BlueprintPage() {
             </p>
           </div>
         </section>
-      </main>
+      </>
     </SiteShell>
   );
 }

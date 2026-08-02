@@ -1,7 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Callout, Card, CardBody, CardHeader } from "@/components/ui";
 import { PageIntro, SiteShell } from "@/components/site";
+
+export const metadata: Metadata = {
+  title: "How it works",
+  description:
+    "See how visible priorities change an illustrative ordering of deterministic fictional insurance examples.",
+};
 
 const steps = [
   {
@@ -28,8 +35,8 @@ const steps = [
 
 export default function HowItWorksPage() {
   return (
-    <SiteShell>
-      <main id="main-content">
+    <SiteShell current="/how-it-works">
+      <>
         <PageIntro
           eyebrow="How it works"
           title="A visible path from priorities to an illustrative ordering."
@@ -111,7 +118,7 @@ export default function HowItWorksPage() {
             </Link>
           </div>
         </section>
-      </main>
+      </>
     </SiteShell>
   );
 }

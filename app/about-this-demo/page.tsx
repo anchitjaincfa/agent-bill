@@ -1,5 +1,13 @@
+import type { Metadata } from "next";
+
 import { Callout, Card, CardBody, CardHeader } from "@/components/ui";
 import { PageIntro, SiteShell } from "@/components/site";
+
+export const metadata: Metadata = {
+  title: "About this demo",
+  description:
+    "Understand the firm data, transaction, licensing, and advice boundaries of the Agent Bill fictional demo.",
+};
 
 const boundaries = [
   {
@@ -22,8 +30,8 @@ const boundaries = [
 
 export default function AboutThisDemoPage() {
   return (
-    <SiteShell>
-      <main id="main-content">
+    <SiteShell current="/about-this-demo">
+      <>
         <PageIntro
           eyebrow="About this demo"
           title="A small prototype with deliberately firm boundaries."
@@ -96,7 +104,7 @@ export default function AboutThisDemoPage() {
             </p>
           </div>
         </section>
-      </main>
+      </>
     </SiteShell>
   );
 }
