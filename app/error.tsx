@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect } from "react";
 
 export default function Error({
@@ -15,7 +16,12 @@ export default function Error({
 
   return (
     <main className="page-shell" id="main-content">
-      <section className="hero" aria-labelledby="error-title">
+      <section
+        aria-labelledby="error-title"
+        aria-live="assertive"
+        className="hero"
+        role="alert"
+      >
         <p className="eyebrow">Something went wrong</p>
         <h1 id="error-title">We could not load this page.</h1>
         <p className="hero-copy">
@@ -26,9 +32,9 @@ export default function Error({
           <button className="button" onClick={reset} type="button">
             Try again
           </button>
-          <a className="button button-secondary" href="/">
+          <Link className="button button-secondary" href="/">
             Return home
-          </a>
+          </Link>
         </div>
       </section>
     </main>
