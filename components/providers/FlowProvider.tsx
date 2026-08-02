@@ -98,6 +98,12 @@ interface FlowContextValue {
 
 const FlowContext = createContext<FlowContextValue | null>(null);
 const UI_STORAGE_KEY = "agent-bill:flow-ui:v1";
+const memoryCache: {
+  state: UserState | null;
+  extraction: ExtractedPolicy | null;
+  clarifications: Partial<Clarifications>;
+  notice: string | null;
+} = { state: null, extraction: null, clarifications: {}, notice: null };
 
 const pathToStep = (route: AppRoute): FlowStep => {
   if (route === "/") return "what-this-is";
@@ -108,7 +114,12 @@ const pathToStep = (route: AppRoute): FlowStep => {
 function blankState(step: FlowStep): UserState {
   return {
     schemaVersion: 1,
-    sessionId: crypto.randomUUID(),
+    sessionId: typeof crypto.randomUUID === "function"
+      ? crypto.randomUUID()
+      : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (character) => {
+          const random = Math.floor(Math.random() * 16);
+          return (character === "x" ? random : (random & 0x3) | 0x8).toString(16);
+        }),
     currentStep: step,
     comparisonAcknowledged: false,
     selectedCurrentSampleId: null,
@@ -143,17 +154,21 @@ export function FlowProvider({ children }: { children: ReactNode }) {
   const [clarifications, setClarifications] = useState<Partial<Clarifications>>({});
 
   useEffect(() => {
+    let loaded: UserState | null = memoryCache.state;
+    let restoredExtraction = memoryCache.extraction;
+    let restoredClarifications = memoryCache.clarifications;
+    let restoredNotice = memoryCache.notice;
     try {
       const probe = "agent-bill:flow-probe";
       window.sessionStorage.setItem(probe, "1");
       window.sessionStorage.removeItem(probe);
       const raw = window.sessionStorage.getItem(SESSION_STORAGE_KEY);
-      const loaded = loadUserState(window.sessionStorage);
+      loaded = loadUserState(window.sessionStorage);
       if (raw && !loaded) {
-        setStorageStatus("corrupt");
-        setNotice("We found unreadable session data and safely discarded it. Start again when you are ready.");
+        deleteUserState(window.sessionStorage);
+        window.sessionStorage.removeItem(UI_STORAGE_KEY);
+        restoredNotice = "We found unreadable session data and safely discarded it. Start again when you are ready.";
       }
-      setState(loaded);
       const uiRaw = window.sessionStorage.getItem(UI_STORAGE_KEY);
       if (uiRaw) {
         try {
@@ -161,28 +176,45 @@ export function FlowProvider({ children }: { children: ReactNode }) {
             extraction?: ExtractedPolicy;
             clarifications?: Partial<Clarifications>;
           };
-          if (parsed.extraction) setExtraction(parsed.extraction);
-          if (parsed.clarifications) setClarifications(parsed.clarifications);
+          restoredExtraction = parsed.extraction ?? null;
+          restoredClarifications = parsed.clarifications ?? {};
         } catch {
           window.sessionStorage.removeItem(UI_STORAGE_KEY);
+          restoredExtraction = null;
+          restoredClarifications = {};
         }
       }
     } catch {
       setStorageStatus("unavailable");
-      setNotice("Private browser storage is unavailable. You can continue for this tab, but refresh and export may not work.");
-    } finally {
-      setHydrated(true);
+      restoredNotice = memoryCache.notice ?? "Private browser storage is unavailable. You can continue in this tab; export before closing it.";
     }
+    const sample = CURRENT_POLICY_SAMPLES.find((candidate) => candidate.id === loaded?.selectedCurrentSampleId);
+    if (!restoredExtraction && sample) restoredExtraction = extractionFrom(sample);
+    memoryCache.state = loaded;
+    memoryCache.extraction = restoredExtraction;
+    memoryCache.clarifications = restoredClarifications;
+    memoryCache.notice = restoredNotice;
+    setState(loaded);
+    setExtraction(restoredExtraction);
+    setClarifications(restoredClarifications);
+    setNotice(restoredNotice);
+    setHydrated(true);
   }, []);
 
   useEffect(() => {
-    if (!hydrated || !state || storageStatus !== "ready") return;
+    if (!hydrated) return;
+    memoryCache.state = state;
+    memoryCache.extraction = extraction;
+    memoryCache.clarifications = clarifications;
+    if (!state || storageStatus !== "ready") return;
     try {
       saveUserState(state, window.sessionStorage);
       window.sessionStorage.setItem(UI_STORAGE_KEY, JSON.stringify({ extraction, clarifications }));
     } catch {
       setStorageStatus("unavailable");
-      setNotice("Changes remain in this page, but browser storage stopped accepting updates.");
+      const nextNotice = "Changes remain available in this tab, but browser storage stopped accepting updates.";
+      memoryCache.notice = nextNotice;
+      setNotice(nextNotice);
     }
   }, [clarifications, extraction, hydrated, state, storageStatus]);
 
@@ -192,17 +224,27 @@ export function FlowProvider({ children }: { children: ReactNode }) {
   );
 
   const persistState = useCallback((next: UserState) => {
-    setState({ ...next, updatedAt: new Date().toISOString() });
-  }, []);
+    const stamped = { ...next, updatedAt: new Date().toISOString() };
+    memoryCache.state = stamped;
+    setState(stamped);
+    if (storageStatus === "ready") {
+      try { saveUserState(stamped, window.sessionStorage); } catch { /* The effect exposes the fallback state. */ }
+    }
+  }, [storageStatus]);
+
+  const persistUi = useCallback((nextExtraction: ExtractedPolicy | null, nextClarifications: Partial<Clarifications>) => {
+    memoryCache.extraction = nextExtraction;
+    memoryCache.clarifications = nextClarifications;
+    if (storageStatus === "ready") {
+      try { window.sessionStorage.setItem(UI_STORAGE_KEY, JSON.stringify({ extraction: nextExtraction, clarifications: nextClarifications })); } catch { /* In-memory cache remains authoritative. */ }
+    }
+  }, [storageStatus]);
 
   const go = useCallback((route: AppRoute) => {
-    setState((current) => current ? {
-      ...current,
-      currentStep: pathToStep(route),
-      updatedAt: new Date().toISOString(),
-    } : current);
+    if (state) persistState({ ...state, currentStep: pathToStep(route) });
+    persistUi(extraction, clarifications);
     router.push(route);
-  }, [router]);
+  }, [clarifications, extraction, persistState, persistUi, router, state]);
 
   const begin = useCallback(() => {
     if (!state) persistState(blankState("start"));
@@ -221,28 +263,35 @@ export function FlowProvider({ children }: { children: ReactNode }) {
       selectedPolicyIds: [],
       currentStep: "extraction",
     });
-    setExtraction(extractionFrom(sample));
+    const parsed = extractionFrom(sample);
+    setExtraction(parsed);
     setClarifications({});
+    persistUi(parsed, {});
     router.push("/extraction");
-  }, [persistState, router, state]);
+  }, [persistState, persistUi, router, state]);
 
   const updatePolicyAmount = useCallback((key: "annualPremiumCents" | "deductibleCents", value: number) => {
-    setExtraction((current) => current ? {
-      ...current,
-      [key]: Math.max(0, Math.round(value)),
-      [key === "annualPremiumCents" ? "annualPremiumEdited" : "deductibleEdited"]: true,
-    } : current);
-  }, []);
+    setExtraction((current) => {
+      if (!current) return current;
+      const nextValue = Math.max(0, Math.round(value));
+      const originalValue = selectedSample?.policy[key];
+      return {
+        ...current,
+        [key]: nextValue,
+        [key === "annualPremiumCents" ? "annualPremiumEdited" : "deductibleEdited"]: originalValue === undefined || nextValue !== originalValue,
+      };
+    });
+  }, [selectedSample]);
 
   const updateTerm = useCallback((key: CoverageKey, patch: Partial<Omit<ExtractedTerm, "edited">>) => {
-    setExtraction((current) => current ? {
-      ...current,
-      terms: {
-        ...current.terms,
-        [key]: { ...current.terms[key], ...patch, edited: true },
-      },
-    } : current);
-  }, []);
+    setExtraction((current) => {
+      if (!current) return current;
+      const next = { ...current.terms[key], ...patch };
+      const original = selectedSample?.policy.coverageTerms[key];
+      const edited = !original || next.present !== original.present || next.limitCents !== original.limitCents || next.deductibleCents !== original.deductibleCents;
+      return { ...current, terms: { ...current.terms, [key]: { ...next, edited } } };
+    });
+  }, [selectedSample]);
 
   const setClarification = useCallback((key: ClarificationKey, value: string) => {
     setClarifications((current) => ({ ...current, [key]: value }));
@@ -253,21 +302,21 @@ export function FlowProvider({ children }: { children: ReactNode }) {
     };
     const coverage = coverageEffect[key];
     if (coverage) {
-      setExtraction((current) => current ? {
-        ...current,
-        terms: {
-          ...current.terms,
-          [coverage]: {
-            ...current.terms[coverage],
-            present: value === "yes",
-            limitCents: value === "yes" ? current.terms[coverage].limitCents : null,
-            deductibleCents: value === "yes" ? current.terms[coverage].deductibleCents : null,
-            edited: true,
-          },
-        },
-      } : current);
+      setExtraction((current) => {
+        if (!current) return current;
+        const existing = current.terms[coverage];
+        const original = selectedSample?.policy.coverageTerms[coverage];
+        const next = {
+          ...existing,
+          present: value === "yes",
+          limitCents: value === "yes" ? existing.limitCents : null,
+          deductibleCents: value === "yes" ? existing.deductibleCents : null,
+        };
+        const edited = !original || next.present !== original.present || next.limitCents !== original.limitCents || next.deductibleCents !== original.deductibleCents;
+        return { ...current, terms: { ...current.terms, [coverage]: { ...next, edited } } };
+      });
     }
-  }, []);
+  }, [selectedSample]);
 
   const currentPolicy = useCallback((): Policy | null => {
     if (!selectedSample || !extraction) return selectedSample?.policy ?? null;
@@ -324,36 +373,60 @@ export function FlowProvider({ children }: { children: ReactNode }) {
     if (!hydrated) return;
     const decision = evaluateFlowAccess(route, state);
     if (!decision.allowed && decision.redirectTo) {
-      setNotice("That step needs earlier choices, so we brought you to the next required step.");
+      const nextNotice = "That step needs earlier choices, so we brought you to the next required step.";
+      memoryCache.notice = nextNotice;
+      setNotice(nextNotice);
       router.replace(decision.redirectTo);
     }
   }, [hydrated, router, state]);
 
   const ranked = useMemo(() => state?.priorities ? rankPolicies(COMPARISON_OFFERS, state.priorities) : [], [state?.priorities]);
 
-  const exportSession = useCallback(() => state ? exportUserState(state) : null, [state]);
+  const exportSession = useCallback(() => {
+    if (!state) return null;
+    return JSON.stringify({
+      format: "agent-bill-flow-session",
+      version: 1,
+      core: JSON.parse(exportUserState(state)) as unknown,
+      ui: { extraction, clarifications },
+    }, null, 2);
+  }, [clarifications, extraction, state]);
   const importSession = useCallback((serialized: string) => {
     try {
-      const imported = importUserState(serialized);
-      persistState(imported);
+      const parsed = JSON.parse(serialized) as {
+        format?: string;
+        version?: number;
+        core?: unknown;
+        ui?: { extraction?: ExtractedPolicy; clarifications?: Partial<Clarifications> };
+      };
+      const wrapped = parsed.format === "agent-bill-flow-session" && parsed.version === 1;
+      const imported = importUserState(wrapped ? JSON.stringify(parsed.core) : serialized);
       const sample = CURRENT_POLICY_SAMPLES.find((candidate) => candidate.id === imported.selectedCurrentSampleId);
-      setExtraction(sample ? extractionFrom(sample) : null);
-      setClarifications({});
-      return { ok: true, message: "Session imported. Review the restored choices before continuing." };
+      const restoredExtraction = wrapped && parsed.ui?.extraction ? parsed.ui.extraction : sample ? extractionFrom(sample) : null;
+      const restoredClarifications = wrapped ? parsed.ui?.clarifications ?? {} : {};
+      persistState(imported);
+      setExtraction(restoredExtraction);
+      setClarifications(restoredClarifications);
+      persistUi(restoredExtraction, restoredClarifications);
+      return { ok: true, message: "Session imported with its reviewed inputs and clarification answers." };
     } catch {
       return { ok: false, message: "That file is not a valid Agent Bill sample-session export." };
     }
-  }, [persistState]);
+  }, [persistState, persistUi]);
 
   const deleteSession = useCallback(() => {
     try {
       deleteUserState(window.sessionStorage);
       window.sessionStorage.removeItem(UI_STORAGE_KEY);
     } catch { /* Memory state still clears. */ }
+    memoryCache.state = null;
+    memoryCache.extraction = null;
+    memoryCache.clarifications = {};
+    memoryCache.notice = "This tab's sample session was deleted.";
     setState(null);
     setExtraction(null);
     setClarifications({});
-    setNotice("This tab's sample session was deleted.");
+    setNotice(memoryCache.notice);
   }, []);
 
   const value = useMemo<FlowContextValue>(() => ({
