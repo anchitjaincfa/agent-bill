@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 
 import {
   CompareAcknowledgement,
@@ -227,26 +227,37 @@ function Clarify() {
 
 function Priorities() {
   const { savePriorities } = useFlow();
-  const [order, setOrder] = useState<Criterion[]>([]);
+  const [assignments, setAssignments] = useState<Record<Criterion, 0 | 1 | 2 | null>>({
+    annualPremium: null,
+    deductible: null,
+    mustHaveMatch: null,
+  });
   const [mustHaves, setMustHaves] = useState<CoverageKey[]>([]);
-  const chooseRank = (criterion: Criterion, rank: number) => {
-    setOrder((current) => {
-      const next = current.filter((item) => item !== criterion);
-      next.splice(Math.min(rank, next.length), 0, criterion);
-      return next.slice(0, 3);
+  const assignRank = (criterion: Criterion, rank: 0 | 1 | 2) => {
+    setAssignments((current) => {
+      const next = { ...current };
+      const previousRank = current[criterion];
+      const displaced = criteria.find((candidate) => candidate.id !== criterion && current[candidate.id] === rank)?.id;
+      next[criterion] = rank;
+      if (displaced) next[displaced] = previousRank;
+      return next;
     });
   };
+  const order = criteria
+    .filter((criterion) => assignments[criterion.id] !== null)
+    .sort((left, right) => (assignments[left.id] ?? 99) - (assignments[right.id] ?? 99))
+    .map((criterion) => criterion.id);
   return (
     <>
       <Heading eyebrow="Step 4 · Priorities" title="Create an order—there are no defaults." copy="Assign every scored criterion a unique first, second, or third position. Then mark any coverage that must be present; choosing none is a supported choice." />
       <div className="grid gap-6 lg:grid-cols-[.95fr_1.05fr]">
-        <Card elevated><CardHeader><h2 className="text-xl font-black">Ordinal scoring priorities</h2><p className="text-sm leading-6 text-slate-600">First maps to weight 3, second to 1, and third to 0. Every card must have a different position.</p></CardHeader><CardBody className="space-y-4">{criteria.map((criterion) => {
-          const currentRank = order.indexOf(criterion.id);
-          return <fieldset key={criterion.id} className="rounded-xl border border-slate-200 p-4"><legend className="px-1 font-bold">{criterion.label}</legend><p className="mb-3 text-sm text-slate-600">{criterion.help}</p><div className="grid grid-cols-3 gap-2">{[0,1,2].map((rank) => <label key={rank} className={currentRank === rank ? "cursor-pointer rounded-lg bg-slate-950 px-3 py-2 text-center text-sm font-bold text-white" : "cursor-pointer rounded-lg border border-slate-300 px-3 py-2 text-center text-sm font-bold"}><input className="sr-only" type="radio" name={`rank-${criterion.id}`} checked={currentRank === rank} onChange={() => chooseRank(criterion.id, rank)} />{rank + 1}{rank === 0 ? "st" : rank === 1 ? "nd" : "rd"}</label>)}</div></fieldset>;
+        <Card elevated><CardHeader><h2 className="text-xl font-black">Ordinal scoring priorities</h2><p className="text-sm leading-6 text-slate-600">First maps to weight 3, second to 1, and third to 0. Assigning an occupied position swaps the other criterion into the prior position.</p></CardHeader><CardBody className="space-y-4">{criteria.map((criterion) => {
+          const currentRank = assignments[criterion.id];
+          return <fieldset key={criterion.id} className="rounded-xl border border-slate-200 p-4"><legend className="px-1 font-bold">{criterion.label}</legend><p className="mb-3 text-sm text-slate-600">{criterion.help}</p><div className="grid grid-cols-3 gap-2">{([0,1,2] as const).map((rank) => <label key={rank} className={currentRank === rank ? "cursor-pointer rounded-lg bg-slate-950 px-3 py-2 text-center text-sm font-bold text-white" : "cursor-pointer rounded-lg border border-slate-300 px-3 py-2 text-center text-sm font-bold"}><input className="sr-only" type="radio" name={`rank-${criterion.id}`} checked={currentRank === rank} onChange={() => assignRank(criterion.id, rank)} />{rank + 1}{rank === 0 ? "st" : rank === 1 ? "nd" : "rd"}</label>)}</div></fieldset>;
         })}</CardBody></Card>
         <Card elevated><CardHeader><h2 className="text-xl font-black">Coverage must-haves</h2><p className="text-sm leading-6 text-slate-600">Zero selections is valid. In that state, the must-have criterion is inactive and cannot add or remove points.</p></CardHeader><CardBody className="grid gap-2 sm:grid-cols-2">{COVERAGE_KEYS.map((key) => <label key={key} className={mustHaves.includes(key) ? "flex cursor-pointer gap-3 rounded-xl border-2 border-emerald-700 bg-emerald-50 p-3" : "flex cursor-pointer gap-3 rounded-xl border border-slate-200 p-3"}><input type="checkbox" checked={mustHaves.includes(key)} onChange={() => setMustHaves((current) => current.includes(key) ? current.filter((item) => item !== key) : [...current, key])} className="mt-0.5 size-5 accent-emerald-800" /><span className="font-semibold">{COVERAGE_LABELS[key]}</span></label>)}</CardBody></Card>
       </div>
-      {order.length > 0 ? <p className="mt-5 text-sm font-semibold text-slate-300" aria-live="polite">Current order: {order.map((id, index) => `${index + 1}. ${criteria.find((item) => item.id === id)?.label}`).join(" · ")}</p> : null}
+      <p className="mt-5 min-h-5 text-sm font-semibold text-slate-300" aria-live="polite">{order.length ? `Current order: ${order.map((id, index) => `${index + 1}. ${criteria.find((item) => item.id === id)?.label}`).join(" · ")}` : "No scoring positions selected yet."}</p>
       <div className="mt-6 flex justify-end"><Button size="lg" disabled={order.length !== 3} onClick={() => savePriorities(order, mustHaves)}>{order.length === 3 ? "Review acknowledgement" : `Choose ${3 - order.length} more position${3 - order.length === 1 ? "" : "s"}`}</Button></div>
     </>
   );
@@ -301,7 +312,7 @@ function Compare({ edgeState }: { edgeState: string | null }) {
                   <div className="mt-5 grid grid-cols-2 gap-3 text-sm"><div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3"><span className="block text-xl font-black text-emerald-900">+{delta.added}</span><span className="text-emerald-900">coverages added</span></div><div className={delta.missing ? "rounded-xl border border-amber-300 bg-amber-50 p-3" : "rounded-xl border border-slate-200 bg-slate-50 p-3"}><span className="block text-xl font-black">−{delta.missing}</span><span>current coverages missing</span></div></div>
                   <div className="mt-5 grid gap-4 sm:grid-cols-2"><div><p className="text-xs font-black uppercase tracking-wide text-slate-500">Unscored extras</p><ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-slate-700">{policy.extraCoverages.map((item) => <li key={item}>{item}</li>)}</ul></div><div><p className="text-xs font-black uppercase tracking-wide text-slate-500">Unscored exclusions</p><ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-slate-700">{policy.exclusions.map((item) => <li key={item}>{item}</li>)}</ul></div></div>
                 </CardBody>
-                <CardFooter><Link href={`/offer/${policy.id}`} className="inline-flex min-h-11 items-center rounded-xl bg-slate-950 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800">Inspect details</Link><Button variant="secondary" aria-pressed={selected} onClick={() => toggleOffer(policy.id as ComparisonOfferId)}>{selected ? "Remove from shortlist" : "Shortlist"}</Button></CardFooter>
+                <CardFooter><Link href={`/offer/${policy.id}`} className="inline-flex min-h-11 items-center rounded-xl bg-slate-950 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800">Inspect details</Link><Button variant="secondary" aria-pressed={selected} disabled={!selected && (state?.selectedPolicyIds.length ?? 0) >= 3} onClick={() => toggleOffer(policy.id as ComparisonOfferId)}>{selected ? "Remove from shortlist" : (state?.selectedPolicyIds.length ?? 0) >= 3 ? "Shortlist full" : "Shortlist"}</Button></CardFooter>
               </Card>
             </article>
           );
@@ -365,21 +376,28 @@ function Renewal() {
 function Manage() {
   const { state, exportSession, importSession, deleteSession, storageStatus } = useFlow();
   const [serialized, setSerialized] = useState("");
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<{ tone: "success" | "critical"; text: string } | null>(null);
   const download = () => {
     const data = exportSession();
-    if (!data) { setMessage("There is no sample session to export yet."); return; }
+    if (!data) { setMessage({ tone: "critical", text: "There is no sample session to export yet." }); return; }
     const url = URL.createObjectURL(new Blob([data], { type: "application/json" }));
-    const link = document.createElement("a"); link.href=url; link.download="agent-bill-sample-session.json"; link.click(); URL.revokeObjectURL(url); setMessage("Export prepared on this device.");
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "agent-bill-sample-session.json";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+    setMessage({ tone: "success", text: "Export prepared on this device with reviewed inputs and clarification answers." });
   };
   return (
     <>
       <Heading eyebrow="Local data controls" title="Export, import, or delete this tab's session." copy="Session state is client-side. Import validation rejects unknown formats and deletion clears the in-memory and browser copies used by this walkthrough." />
       {storageStatus === "unavailable" ? <Callout tone="caution" className="mb-6">Browser storage is unavailable. Export the current in-memory state before leaving this tab.</Callout> : null}
-      {message ? <Callout tone={message.startsWith("That") ? "critical" : "success"} className="mb-6" data-testid="manage-message">{message}</Callout> : null}
+      {message ? <Callout tone={message.tone} className="mb-6" data-testid="manage-message">{message.text}</Callout> : null}
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card elevated><CardHeader><h2 className="text-xl font-black">Current session</h2><p className="text-sm text-slate-600">{state ? `Updated ${new Date(state.updatedAt).toLocaleString()}` : "No session is stored."}</p></CardHeader><CardBody><dl className="space-y-3 text-sm"><div className="flex justify-between gap-4"><dt className="text-slate-500">Selected source</dt><dd className="font-bold">{state?.selectedCurrentSampleId ?? "None"}</dd></div><div className="flex justify-between gap-4"><dt className="text-slate-500">Priorities</dt><dd className="font-bold">{state?.priorities ? "Set" : "Not set"}</dd></div><div className="flex justify-between gap-4"><dt className="text-slate-500">Shortlisted offers</dt><dd className="font-bold">{state?.selectedPolicyIds.length ?? 0}</dd></div></dl></CardBody><CardFooter><Button onClick={download}>Export JSON</Button><Button variant="danger" onClick={() => { deleteSession(); setMessage("Session deleted from this tab."); }}>Delete session</Button></CardFooter></Card>
-        <Card elevated><CardHeader><h2 className="text-xl font-black">Import a session</h2><p className="text-sm leading-6 text-slate-600">Paste the complete JSON from a prior Agent Bill sample-session export.</p></CardHeader><CardBody><label className="space-y-2"><span className="text-sm font-bold">Export JSON</span><textarea aria-label="Export JSON" rows={12} className={`${controlClassName} min-h-56 font-mono text-xs`} value={serialized} onChange={(event) => setSerialized(event.currentTarget.value)} placeholder="{ ... }" /></label></CardBody><CardFooter><Button disabled={!serialized.trim()} onClick={() => { const result=importSession(serialized); setMessage(result.message); }}>Validate and import</Button></CardFooter></Card>
+        <Card elevated><CardHeader><h2 className="text-xl font-black">Current session</h2><p className="text-sm text-slate-600">{state ? `Updated ${new Date(state.updatedAt).toLocaleString()}` : "No session is stored."}</p></CardHeader><CardBody><dl className="space-y-3 text-sm"><div className="flex justify-between gap-4"><dt className="text-slate-500">Selected source</dt><dd className="font-bold">{state?.selectedCurrentSampleId ?? "None"}</dd></div><div className="flex justify-between gap-4"><dt className="text-slate-500">Priorities</dt><dd className="font-bold">{state?.priorities ? "Set" : "Not set"}</dd></div><div className="flex justify-between gap-4"><dt className="text-slate-500">Shortlisted offers</dt><dd className="font-bold">{state?.selectedPolicyIds.length ?? 0}</dd></div></dl></CardBody><CardFooter><Button onClick={download}>Export JSON</Button><Button variant="danger" onClick={() => { deleteSession(); setMessage({ tone: "success", text: "Session deleted from this tab." }); }}>Delete session</Button></CardFooter></Card>
+        <Card elevated><CardHeader><h2 className="text-xl font-black">Import a session</h2><p className="text-sm leading-6 text-slate-600">Paste the complete JSON from a prior Agent Bill sample-session export.</p></CardHeader><CardBody><label className="space-y-2"><span className="text-sm font-bold">Export JSON</span><textarea aria-label="Export JSON" rows={12} className={`${controlClassName} min-h-56 font-mono text-xs`} value={serialized} onChange={(event) => setSerialized(event.currentTarget.value)} placeholder="{ ... }" /></label></CardBody><CardFooter><Button disabled={!serialized.trim()} onClick={() => { const result=importSession(serialized); setMessage({ tone: result.ok ? "success" : "critical", text: result.message }); }}>Validate and import</Button></CardFooter></Card>
       </div>
     </>
   );

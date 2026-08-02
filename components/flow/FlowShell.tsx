@@ -31,7 +31,7 @@ export function FlowShell({ route, children }: { route: AppRoute; children: Reac
             <Link href="/manage" className="rounded-lg px-3 py-2 hover:bg-white/10 hover:text-white">Manage data</Link>
           </nav>
         </div>
-        {route !== "/" && route !== "/manage" ? (
+        {route !== "/" && route !== "/start" && route !== "/manage" ? (
           <div className="mx-auto w-full max-w-7xl overflow-x-auto px-4 pb-4 sm:px-6 lg:px-8">
             <ol className="flex min-w-max items-center gap-2 text-xs font-bold uppercase tracking-wide" aria-label="Comparison progress">
               {STEPS.map((step, index) => {
