@@ -1,0 +1,22 @@
+# Agent Bill
+
+A transparent, fictional insurance-comparison usability prototype.
+
+> Demo only - fictional data, not a quote, insurance advice, or an offer to buy or sell insurance.
+
+This private repository is built remotely through GitHub branches and GitHub Actions. The prototype does not upload policies, collect personal information, contact carriers, produce live quotes, accept payments, or send messages.
+
+## Product goal
+
+Teach users how coverage comparisons and explicit weighting can change the ordering of fictional offers, while making every calculation and limitation visible.
+
+## Delivery
+
+- Next.js + strict TypeScript
+- Accessible responsive UI
+- Deterministic fictional fixtures
+- Client-only demo state
+- GitHub Actions quality gates
+- Vercel deployment with noindex and deployment protection
+
+See `docs/implementation-plan.md` once the planning milestone lands.
