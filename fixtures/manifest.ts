@@ -42,10 +42,22 @@ export function buildFixtureManifest(): FixtureManifest {
   };
 }
 
+export const PINNED_FIXTURE_MANIFEST: FixtureManifest = Object.freeze({
+  fixtureSet: "sample-auto-v1",
+  hashAlgorithm: "fnv1a32-canonical-json",
+  carrierCount: 8,
+  currentPolicySampleCount: 5,
+  comparisonOfferCount: 8,
+  carriersHash: "3b2cb1d0",
+  currentPoliciesHash: "9d7769e4",
+  comparisonOffersHash: "66aa8bc5",
+  combinedHash: "c1be6133",
+});
+
 export const FIXTURE_MANIFEST = Object.freeze(buildFixtureManifest());
 
 export function verifyFixtureManifest(
-  expected: FixtureManifest = FIXTURE_MANIFEST
+  expected: FixtureManifest = PINNED_FIXTURE_MANIFEST
 ): boolean {
   return JSON.stringify(buildFixtureManifest()) === JSON.stringify(expected);
 }

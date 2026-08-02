@@ -13,7 +13,7 @@ export const CURRENT_POLICY_SAMPLES = CurrentPolicySampleSchema.array()
         "One compact car, street parking, lower liability limits, and no bundled policies.",
       policy: {
         id: "current-urban-renter",
-        carrierId: "fictional-cedar-bridge",
+        carrierId: "fictional-trellis-mutual",
         displayName: "Current Urban Renter Sample",
         annualPremiumCents: 139200,
         deductibleCents: 100000,
@@ -71,7 +71,7 @@ export const CURRENT_POLICY_SAMPLES = CurrentPolicySampleSchema.array()
         "Two household vehicles and a younger listed driver, represented without personal details.",
       policy: {
         id: "current-two-vehicle",
-        carrierId: "fictional-northstar-indemnity",
+        carrierId: "fictional-foxglove-mutual",
         displayName: "Current Two-Vehicle Sample",
         annualPremiumCents: 244800,
         deductibleCents: 100000,
@@ -100,7 +100,7 @@ export const CURRENT_POLICY_SAMPLES = CurrentPolicySampleSchema.array()
         "An older auto policy with minimum sample limits and few optional coverages.",
       policy: {
         id: "current-minimum-limits",
-        carrierId: "fictional-lantern-casualty",
+        carrierId: "fictional-meadow-mutual",
         displayName: "Current Minimum-Limits Sample",
         annualPremiumCents: 108000,
         deductibleCents: 100000,
@@ -129,7 +129,7 @@ export const CURRENT_POLICY_SAMPLES = CurrentPolicySampleSchema.array()
         "An auto policy shown beside a fictional bundle context with deliberately close comparison totals.",
       policy: {
         id: "current-bundled-near-tie",
-        carrierId: "fictional-meadowline-insurance",
+        carrierId: "fictional-kettle-mutual",
         displayName: "Current Bundled Near-Tie Sample",
         annualPremiumCents: 144000,
         deductibleCents: 75000,
@@ -172,9 +172,9 @@ export const COMPARISON_OFFERS = PolicySchema.array().length(8).parse([
     sampleOnly: true,
   },
   {
-    id: "lantern-value",
-    carrierId: "fictional-lantern-casualty",
-    displayName: "Lantern Value Sample",
+    id: "meadow-value",
+    carrierId: "fictional-meadow-mutual",
+    displayName: "Meadow Value Sample",
     annualPremiumCents: 121200,
     deductibleCents: 125000,
     coverages: {
@@ -189,9 +189,9 @@ export const COMPARISON_OFFERS = PolicySchema.array().length(8).parse([
     sampleOnly: true,
   },
   {
-    id: "juniper-connected",
-    carrierId: "fictional-juniper-auto",
-    displayName: "Juniper Connected Sample",
+    id: "lantern-connected",
+    carrierId: "fictional-lantern-mutual",
+    displayName: "Lantern Connected Sample",
     annualPremiumCents: 133200,
     deductibleCents: 100000,
     coverages: {
@@ -206,9 +206,9 @@ export const COMPARISON_OFFERS = PolicySchema.array().length(8).parse([
     sampleOnly: true,
   },
   {
-    id: "northstar-flex",
-    carrierId: "fictional-northstar-indemnity",
-    displayName: "Northstar Flex Sample",
+    id: "foxglove-flex",
+    carrierId: "fictional-foxglove-mutual",
+    displayName: "Foxglove Flex Sample",
     annualPremiumCents: 160800,
     deductibleCents: 50000,
     coverages: {
@@ -223,9 +223,9 @@ export const COMPARISON_OFFERS = PolicySchema.array().length(8).parse([
     sampleOnly: true,
   },
   {
-    id: "meadowline-classic",
-    carrierId: "fictional-meadowline-insurance",
-    displayName: "Meadowline Classic Sample",
+    id: "kettle-classic",
+    carrierId: "fictional-kettle-mutual",
+    displayName: "Kettle Classic Sample",
     annualPremiumCents: 142800,
     deductibleCents: 75000,
     coverages: {
@@ -240,9 +240,9 @@ export const COMPARISON_OFFERS = PolicySchema.array().length(8).parse([
     sampleOnly: true,
   },
   {
-    id: "keystone-everyday",
-    carrierId: "fictional-keystone-general",
-    displayName: "Keystone Everyday Sample",
+    id: "pinecone-everyday",
+    carrierId: "fictional-pinecone-mutual",
+    displayName: "Pinecone Everyday Sample",
     annualPremiumCents: 127200,
     deductibleCents: 100000,
     coverages: {
@@ -257,9 +257,9 @@ export const COMPARISON_OFFERS = PolicySchema.array().length(8).parse([
     sampleOnly: true,
   },
   {
-    id: "cedar-bridge-choice",
-    carrierId: "fictional-cedar-bridge",
-    displayName: "Cedar Bridge Choice Sample",
+    id: "trellis-choice",
+    carrierId: "fictional-trellis-mutual",
+    displayName: "Trellis Choice Sample",
     annualPremiumCents: 154800,
     deductibleCents: 50000,
     coverages: {
@@ -274,9 +274,9 @@ export const COMPARISON_OFFERS = PolicySchema.array().length(8).parse([
     sampleOnly: true,
   },
   {
-    id: "atlas-shore-core",
-    carrierId: "fictional-atlas-shore",
-    displayName: "Atlas Shore Core Sample",
+    id: "quarry-core",
+    carrierId: "fictional-quarry-mutual",
+    displayName: "Quarry Core Sample",
     annualPremiumCents: 136800,
     deductibleCents: 75000,
     coverages: {
@@ -292,4 +292,3 @@ export const COMPARISON_OFFERS = PolicySchema.array().length(8).parse([
   },
 ]);
 
-export const SAMPLE_POLICIES = COMPARISON_OFFERS;

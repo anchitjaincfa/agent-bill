@@ -49,8 +49,10 @@ export function saveUserState(
   state: UserState,
   storage: StorageLike = browserSessionStorage()
 ): void {
-  const validated = UserStateSchema.parse(state);
-  storage.setItem(SESSION_STORAGE_KEY, JSON.stringify(validated));
+  storage.setItem(
+    SESSION_STORAGE_KEY,
+    JSON.stringify(UserStateSchema.parse(state))
+  );
 }
 
 export function loadUserState(
@@ -61,8 +63,17 @@ export function loadUserState(
     return null;
   }
 
-  const parsed: unknown = JSON.parse(raw);
-  return UserStateSchema.parse(parsed);
+  try {
+    const result = UserStateSchema.safeParse(JSON.parse(raw) as unknown);
+    if (result.success) {
+      return result.data;
+    }
+  } catch {
+    // Corrupt or stale session data is discarded below.
+  }
+
+  storage.removeItem(SESSION_STORAGE_KEY);
+  return null;
 }
 
 export function deleteUserState(

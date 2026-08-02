@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { CURRENT_POLICY_SAMPLES } from "../../fixtures";
 import {
   createMemoryStorage,
   deleteUserState,
@@ -8,6 +7,7 @@ import {
   loadUserState,
   saveUserState,
 } from "../../lib/storage";
+import { SESSION_STORAGE_KEY } from "../../lib/constants";
 import type { UserState } from "../../lib/schema";
 
 const state: UserState = {
@@ -15,7 +15,7 @@ const state: UserState = {
   sessionId: "c91e8654-2737-4ec1-a4e7-0294df927d84",
   currentStep: "priorities",
   comparisonAcknowledged: false,
-  importedPolicy: CURRENT_POLICY_SAMPLES[0].policy,
+  selectedCurrentSampleId: "urban-renter-low-limits",
   priorities: null,
   selectedPolicyIds: [],
   updatedAt: "2026-08-01T12:00:00.000Z",
@@ -34,7 +34,7 @@ describe("session storage", () => {
     expect(loadUserState(storage)).toBeNull();
   });
 
-  it("rejects malformed imported state", () => {
+  it("rejects malformed imports and clears corrupt stored state", () => {
     expect(() =>
       importUserState(
         JSON.stringify({
@@ -45,5 +45,10 @@ describe("session storage", () => {
         })
       )
     ).toThrow();
+
+    const storage = createMemoryStorage();
+    storage.setItem(SESSION_STORAGE_KEY, "{bad json");
+    expect(loadUserState(storage)).toBeNull();
+    expect(storage.getItem(SESSION_STORAGE_KEY)).toBeNull();
   });
 });

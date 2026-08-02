@@ -1,53 +1,58 @@
 # Data model
 
-The model is a strict, versioned boundary for fictional auto-insurance samples and browser-owned user state. Runtime parsing uses Zod v4. All object schemas are strict, so unknown fields fail validation.
+The model is a strict, versioned boundary for fictional auto-insurance samples and browser-owned state. Runtime parsing uses Zod v4. Object inputs are strict, so unknown fields fail validation.
 
-## Carrier
+## Approved carrier fixture set
 
-A carrier has a stable kebab-case id, a display name matching "Fictional ... - Sample", a short summary, one or more service models, and sampleOnly set to true.
+There are exactly eight low-collision sample carriers:
 
-There are exactly eight deterministic carrier fixtures. Every name is unmistakably fictional.
+- Fictional Harbor Mutual - Sample
+- Fictional Meadow Mutual - Sample
+- Fictional Lantern Mutual - Sample
+- Fictional Foxglove Mutual - Sample
+- Fictional Kettle Mutual - Sample
+- Fictional Pinecone Mutual - Sample
+- Fictional Trellis Mutual - Sample
+- Fictional Quarry Mutual - Sample
 
-## Policy and offer
+Each has a stable kebab-case id, short summary, service context, and sampleOnly true. The schema requires the "Fictional ... Mutual - Sample" pattern.
 
-A policy has ids, a display name, annual premium and aggregate deductible in nonnegative integer cents, a complete eight-key coverage map, service and repair context, bounded extra-coverage and exclusion arrays, and sampleOnly set to true.
+The fixture names are an allowlist. Before a release tag, maintainers compare normalized candidates against a denylist of known carrier marks and confusingly similar terms; any collision fails closed and requires replacement. The browser performs no trademark lookup or external request. The review is repository-owned evidence, not runtime network behavior.
 
-The coverage keys are bodily injury, property damage, collision, comprehensive, uninsured motorist, roadside, rental reimbursement, and gap.
+## Policy and coverage terms
 
-The comparison set has exactly eight offer fixtures, one per fictional carrier. All eight are ranked. Service, repair, extras, and exclusions are retained for display but are not ranking inputs.
+A policy contains ids, a sample display name, annual premium and aggregate deductible in nonnegative integer cents, a complete eight-key presence map, a complete eight-key coverageTerms map, service/repair context, display-only extras/exclusions, and sampleOnly true.
 
-## Current-policy samples
+Every coverage term is strict and contains:
 
-CurrentPolicySample is separate from a comparison offer. It wraps one sample policy with a stable id, persona label, scenario explanation, and sampleOnly set to true.
+- present: boolean, required to match the presence map;
+- limitCents: nonnegative integer or null;
+- deductibleCents: nonnegative integer or null.
 
-There are exactly five auto-policy personas:
+An absent coverage must have both numeric fields null. Fixtures omitted at authoring are expanded deterministically by the parser into complete sample terms: liability-style keys receive sample limits, collision/comprehensive receive the aggregate deductible, rental reimbursement receives a sample limit, and non-monetary terms remain null. All five current samples and all eight offers therefore expose a complete map at runtime.
 
-- urban renter with lower limits;
-- household with a higher deductible;
-- two vehicles with a younger driver, without personal details;
-- legacy minimum-limits policy;
-- bundled household with a designed near-tie.
+Coverage terms enable extraction and coverage-difference presentation. Ranking reads only present plus the separate aggregate deductible. Per-coverage limits/deductibles are deliberately unscored.
 
-They are scenario selectors, not user uploads or real customer records.
+The eight keys are bodily injury, property damage, collision, comprehensive, uninsured motorist, roadside, rental reimbursement, and gap.
 
-## Ranking preferences
+## Current-policy samples and offers
 
-Preferences contain a unique must-have coverage array and exactly three weights: annual premium, aggregate deductible, and must-have match. Every weight is 0, 1, or 3. An empty array preserves "none selected"; there are no defaults.
+CurrentPolicySample is separate from comparison offers. It wraps one sample policy with an allowlisted id, persona label, scenario, and sampleOnly true.
 
-## User state
+There are five auto personas: urban renter/lower limits; household/higher deductible; two vehicles/younger driver without personal data; legacy minimum-limits; and bundled/near-tie.
 
-UserState schema version 1 contains a UUID session id, current educational step, one comparison acknowledgement, one selected current sample policy or null, priorities or null, up to eight offer ids, and an offset-aware timestamp.
+There are eight comparison offers, one per approved carrier, and all eight enter ranking.
 
-The browser session owns this state. Persistence uses sessionStorage with an in-memory fallback. Client import/export uses a strict versioned envelope. The intended UI uses FileReader and a client-generated download. There is no cookie, server upload, or API route.
+## Preferences and user state
 
-FlowGuard uses this state to teach the route sequence. It is not an authorization boundary.
+Preferences contain a unique must-have array plus exactly three 0/1/3 weights for annual premium, aggregate deductible, and must-have match. Empty means "none selected"; there are no defaults.
 
-## Fixture manifest
+UserState version 1 stores only an allowlisted current-sample id, allowlisted unique offer ids, UUID session id, flow step, one acknowledgement, preferences, and timestamp. It never embeds imported policy data, so a crafted session export cannot introduce a real brand.
 
-The sample-auto-v1 manifest records carrier count, current-policy sample count, comparison-offer count, separate hashes, a combined hash, and an algorithm id.
+State belongs to the browser session. Persistence is sessionStorage with in-memory fallback. Client import/export uses a strict envelope; stale or corrupt stored state is deleted and treated as empty. There are no cookies, server uploads, or API routes. FlowGuard is pedagogical, not an authorization boundary.
 
-Objects are canonicalized with recursively sorted object keys while array order is preserved, then hashed with 32-bit FNV-1a over UTF-8 bytes. This is a deterministic change detector, not a security primitive. Tests confirm determinism and detect pinned-manifest mismatches.
+## Manifest and versioning
 
-## Versioning
+The sample-auto-v1 manifest pins counts and golden FNV-1a hashes over canonical UTF-8 JSON. Object keys use code-unit ordering; arrays preserve order. The hash is a drift detector, not a security primitive.
 
-Breaking session changes increment both the state schema and export-envelope version. Ranking-semantic changes update docs/ranking.md and require a fixture-set revision. Old input must be migrated explicitly; permissive unknown-field handling is not a migration.
+Breaking session changes increment state and envelope versions. Ranking changes update docs/ranking.md and require a fixture-set revision. Old input is migrated explicitly; permissive unknown fields are not migration.

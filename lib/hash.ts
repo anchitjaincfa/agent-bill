@@ -6,6 +6,10 @@ export type JsonValue =
   | JsonValue[]
   | { [key: string]: JsonValue };
 
+function compareCodeUnits(left: string, right: string): number {
+  return left < right ? -1 : left > right ? 1 : 0;
+}
+
 export function canonicalJson(value: JsonValue): string {
   if (value === null || typeof value !== "object") {
     return JSON.stringify(value);
@@ -15,13 +19,10 @@ export function canonicalJson(value: JsonValue): string {
     return "[" + value.map(canonicalJson).join(",") + "]";
   }
 
-  const entries = Object.entries(value).sort(([left], [right]) =>
-    left.localeCompare(right)
-  );
-
   return (
     "{" +
-    entries
+    Object.entries(value)
+      .sort(([left], [right]) => compareCodeUnits(left, right))
       .map(([key, item]) => JSON.stringify(key) + ":" + canonicalJson(item))
       .join(",") +
     "}"

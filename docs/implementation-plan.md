@@ -53,6 +53,7 @@ Accepted:
 - renewal is timing-only and switching stays generic;
 - model five fictional current auto-policy personas separately from eight fictional comparison offers;
 - rank all eight offers;
+- attach complete per-coverage sample limits/deductibles for extraction and differences, while scoring only presence and aggregate deductible;
 - expose transparent score breakdowns and tie rules.
 
 Rejected: hidden defaults, repeated modal acknowledgements, personalized switching instructions, implied advice, and telemetry UI.
@@ -63,6 +64,8 @@ The debate separated core comparison from later context while keeping deployment
 
 Accepted:
 
+- use only the approved low-collision carrier allowlist: Fictional Harbor, Meadow, Lantern, Foxglove, Kettle, Pinecone, Trellis, and Quarry Mutual - Sample;
+- keep a repository-reviewed denylist strategy for known or confusingly similar carrier marks, fail closed on collision, and make no runtime lookup;
 - no analytics, external fonts, or runtime network dependency;
 - system font stack is acceptable;
 - CSP nonce middleware;
@@ -82,8 +85,8 @@ Accepted:
 ## Architecture
 
 1. Strict schemas validate carriers, current-policy personas, offers, state, and imports.
-2. Deterministic fixtures provide eight fictional carriers, five current-policy personas, and eight offers.
-3. Pure functions rank all eight offers on exactly premium, aggregate deductible, and must-have match.
+2. Deterministic fixtures provide eight allowlisted fictional carriers, five current-policy personas, eight offers, and complete per-coverage display terms.
+3. Pure functions rank all eight offers on exactly premium, aggregate deductible, and coverage-presence must-have match; per-coverage limits and deductibles remain unscored.
 4. Browser storage owns state and supports import, export, and delete.
 5. FlowGuard teaches the final route sequence.
 6. Presentation renders four disclosure channels, with offer badge reused for print.
@@ -100,7 +103,7 @@ Private repository, Next.js/TypeScript configuration, formatting, tests, Actions
 
 ### M1 - domain and deterministic ranking
 
-Strict schemas; state, flow, format, constants, and hash utilities; eight carriers; five current-policy personas; eight offers; fixture manifest; normative ranking; unit/property tests; data/ranking documentation.
+Strict schemas; state, flow, format, constants, and hash utilities; eight allowlisted low-collision carriers; five current-policy personas; eight offers; complete per-coverage display terms; pinned fixture manifest; normative ranking; unit/property tests; data/ranking documentation.
 
 Exit checks:
 
@@ -113,8 +116,9 @@ Exit checks:
 - min-max lower-is-better returns 100 at zero variance;
 - totals retain full precision;
 - ties resolve by premium then id;
-- display-context fields cannot change totals;
-- manifest drift is detectable.
+- per-coverage limits/deductibles and other display context cannot change totals;
+- carrier ids/names match the approved allowlist and fixture references resolve;
+- golden manifest drift is detectable.
 
 ### M2 - v0.1 core experience
 

@@ -22,23 +22,24 @@ export interface FlowDecision {
     | "allowed"
     | "needs-policy"
     | "needs-priorities"
-    | "needs-offers"
     | "needs-comparison-acknowledgement";
-}
-
-function hasOffers(state: UserState): boolean {
-  return state.selectedPolicyIds.length > 0;
 }
 
 export function evaluateFlowAccess(
   route: AppRoute,
   state: UserState | null
 ): FlowDecision {
-  if (route === "/" || route === "/start" || route === "/policy") {
+  if (
+    route === "/" ||
+    route === "/start" ||
+    route === "/policy" ||
+    route === "/blueprint" ||
+    route === "/manage"
+  ) {
     return { allowed: true, redirectTo: null, reason: "allowed" };
   }
 
-  if (state === null || state.importedPolicy === null) {
+  if (state === null || state.selectedCurrentSampleId === null) {
     return { allowed: false, redirectTo: "/policy", reason: "needs-policy" };
   }
 
@@ -60,14 +61,6 @@ export function evaluateFlowAccess(
 
   if (route === "/acknowledge") {
     return { allowed: true, redirectTo: null, reason: "allowed" };
-  }
-
-  if (!hasOffers(state)) {
-    return {
-      allowed: false,
-      redirectTo: "/acknowledge",
-      reason: "needs-offers",
-    };
   }
 
   if (

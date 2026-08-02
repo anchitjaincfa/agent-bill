@@ -29,16 +29,8 @@ export interface RankedPolicy {
   breakdown: Record<CriterionId, CriterionBreakdown>;
 }
 
-interface Range {
-  min: number;
-  max: number;
-}
-
-function range(values: readonly number[]): Range {
-  return {
-    min: Math.min(...values),
-    max: Math.max(...values),
-  };
+function compareCodeUnits(left: string, right: string): number {
+  return left < right ? -1 : left > right ? 1 : 0;
 }
 
 export function normalizeLowerIsBetter(
@@ -49,7 +41,8 @@ export function normalizeLowerIsBetter(
     throw new Error("At least one value is required for normalization.");
   }
 
-  const { min, max } = range(values);
+  const min = Math.min(...values);
+  const max = Math.max(...values);
   if (max === min) {
     return 100;
   }
@@ -76,8 +69,10 @@ function isCriterionActive(
   criterion: CriterionId,
   preferences: RankingPreferences
 ): boolean {
-  return criterion !== "mustHaveMatch" ||
-    preferences.mustHaveCoverages.length > 0;
+  return (
+    criterion !== "mustHaveMatch" ||
+    preferences.mustHaveCoverages.length > 0
+  );
 }
 
 function rawAndScore(
@@ -150,7 +145,7 @@ function buildBreakdown(
             effectiveWeight: 0,
             weightedScore: 0,
           },
-        ];
+        ] as const;
       }
 
       const { rawValue, score } = rawAndScore(
@@ -171,7 +166,7 @@ function buildBreakdown(
           effectiveWeight,
           weightedScore: score * effectiveWeight,
         },
-      ];
+      ] as const;
     })
   ) as Record<CriterionId, CriterionBreakdown>;
 }
@@ -218,7 +213,7 @@ export function rankPolicies(
       return premiumOrder;
     }
 
-    return left.policy.id.localeCompare(right.policy.id);
+    return compareCodeUnits(left.policy.id, right.policy.id);
   });
 
   return scored.map((entry, index) => ({

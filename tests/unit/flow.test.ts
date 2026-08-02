@@ -1,18 +1,10 @@
 import { describe, expect, it } from "vitest";
-import {
-  COMPARISON_OFFERS,
-  CURRENT_POLICY_SAMPLES,
-} from "../../fixtures";
 import { evaluateFlowAccess } from "../../lib/flow";
 import type { RankingPreferences, UserState } from "../../lib/schema";
 
 const priorities: RankingPreferences = {
   mustHaveCoverages: [],
-  weights: {
-    annualPremium: 0,
-    deductible: 0,
-    mustHaveMatch: 0,
-  },
+  weights: { annualPremium: 0, deductible: 0, mustHaveMatch: 0 },
 };
 
 function state(overrides: Partial<UserState> = {}): UserState {
@@ -21,7 +13,7 @@ function state(overrides: Partial<UserState> = {}): UserState {
     sessionId: "c91e8654-2737-4ec1-a4e7-0294df927d84",
     currentStep: "start",
     comparisonAcknowledged: false,
-    importedPolicy: null,
+    selectedCurrentSampleId: null,
     priorities: null,
     selectedPolicyIds: [],
     updatedAt: "2026-08-01T12:00:00.000Z",
@@ -30,27 +22,43 @@ function state(overrides: Partial<UserState> = {}): UserState {
 }
 
 describe("pedagogical flow guard", () => {
-  it("keeps entry, start, and policy routes open", () => {
-    expect(evaluateFlowAccess("/", null).allowed).toBe(true);
-    expect(evaluateFlowAccess("/start", null).allowed).toBe(true);
-    expect(evaluateFlowAccess("/policy", null).allowed).toBe(true);
+  it("keeps entry, sample selection, blueprint, and manage open", () => {
+    for (const route of ["/", "/start", "/policy", "/blueprint", "/manage"] as const) {
+      expect(evaluateFlowAccess(route, null).allowed).toBe(true);
+    }
   });
 
   it("orders policy, extraction, clarification, and priorities", () => {
-    expect(evaluateFlowAccess("/priorities", state()).redirectTo).toBe("/policy");
+    expect(evaluateFlowAccess("/priorities", state())).toEqual({
+      allowed: false,
+      redirectTo: "/policy",
+      reason: "needs-policy",
+    });
     expect(
       evaluateFlowAccess(
         "/priorities",
-        state({ importedPolicy: CURRENT_POLICY_SAMPLES[0].policy })
+        state({ selectedCurrentSampleId: "urban-renter-low-limits" })
       ).allowed
     ).toBe(true);
   });
 
+  it("redirects to priorities before the single acknowledgement", () => {
+    expect(
+      evaluateFlowAccess(
+        "/acknowledge",
+        state({ selectedCurrentSampleId: "urban-renter-low-limits" })
+      )
+    ).toEqual({
+      allowed: false,
+      redirectTo: "/priorities",
+      reason: "needs-priorities",
+    });
+  });
+
   it("uses the single acknowledgement before compare and offer details", () => {
     const ready = state({
-      importedPolicy: CURRENT_POLICY_SAMPLES[0].policy,
+      selectedCurrentSampleId: "urban-renter-low-limits",
       priorities,
-      selectedPolicyIds: COMPARISON_OFFERS.map((offer) => offer.id),
     });
     expect(evaluateFlowAccess("/compare", ready).reason).toBe(
       "needs-comparison-acknowledgement"
