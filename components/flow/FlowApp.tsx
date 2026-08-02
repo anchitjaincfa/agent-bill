@@ -403,13 +403,14 @@ function Manage() {
   );
 }
 
-function Loading() { return <div className="py-24 text-center text-white" role="status">Loading this tab's session…</div>; }
+function Loading() { return <div className="py-24 text-center text-white" role="status">Loading this tab&apos;s session…</div>; }
 function NotFoundOffer() { return <div className="mx-auto max-w-xl"><Card><CardHeader><h1 className="text-2xl font-black">Offer not found</h1><p className="text-sm text-slate-600">That sample offer ID is not part of the eight-offer fixture.</p></CardHeader><CardFooter><Link href="/compare" className="font-bold underline">Return to comparison</Link></CardFooter></Card></div>; }
 
 export function FlowApp({ route }: { route: AppRoute }) {
   const flow = useFlow();
-  const [edgeState, setEdgeState] = useState<string | null>(null);
-  useEffect(() => { setEdgeState(new URLSearchParams(window.location.search).get("state")); }, []);
+  const [edgeState] = useState<string | null>(() =>
+    typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("state"),
+  );
   const { guard, hydrated } = flow;
   useEffect(() => { guard(route); }, [guard, hydrated, route]);
   if (!hydrated) return <FlowShell route={route}><Loading /></FlowShell>;

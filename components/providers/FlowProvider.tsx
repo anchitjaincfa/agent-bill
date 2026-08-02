@@ -154,6 +154,7 @@ export function FlowProvider({ children }: { children: ReactNode }) {
   const [clarifications, setClarifications] = useState<Partial<Clarifications>>({});
 
   useEffect(() => {
+    let storageAvailable = true;
     let loaded: UserState | null = memoryCache.state;
     let restoredExtraction = memoryCache.extraction;
     let restoredClarifications = memoryCache.clarifications;
@@ -185,7 +186,7 @@ export function FlowProvider({ children }: { children: ReactNode }) {
         }
       }
     } catch {
-      setStorageStatus("unavailable");
+      storageAvailable = false;
       restoredNotice = memoryCache.notice ?? "Private browser storage is unavailable. You can continue in this tab; export before closing it.";
     }
     const sample = CURRENT_POLICY_SAMPLES.find((candidate) => candidate.id === loaded?.selectedCurrentSampleId);
@@ -194,11 +195,14 @@ export function FlowProvider({ children }: { children: ReactNode }) {
     memoryCache.extraction = restoredExtraction;
     memoryCache.clarifications = restoredClarifications;
     memoryCache.notice = restoredNotice;
-    setState(loaded);
-    setExtraction(restoredExtraction);
-    setClarifications(restoredClarifications);
-    setNotice(restoredNotice);
-    setHydrated(true);
+    queueMicrotask(() => {
+      if (!storageAvailable) setStorageStatus("unavailable");
+      setState(loaded);
+      setExtraction(restoredExtraction);
+      setClarifications(restoredClarifications);
+      setNotice(restoredNotice);
+      setHydrated(true);
+    });
   }, []);
 
   useEffect(() => {
@@ -211,10 +215,12 @@ export function FlowProvider({ children }: { children: ReactNode }) {
       saveUserState(state, window.sessionStorage);
       window.sessionStorage.setItem(UI_STORAGE_KEY, JSON.stringify({ extraction, clarifications }));
     } catch {
-      setStorageStatus("unavailable");
       const nextNotice = "Changes remain available in this tab, but browser storage stopped accepting updates.";
       memoryCache.notice = nextNotice;
-      setNotice(nextNotice);
+      queueMicrotask(() => {
+        setStorageStatus("unavailable");
+        setNotice(nextNotice);
+      });
     }
   }, [clarifications, extraction, hydrated, state, storageStatus]);
 
@@ -380,7 +386,7 @@ export function FlowProvider({ children }: { children: ReactNode }) {
     }
   }, [hydrated, router, state]);
 
-  const ranked = useMemo(() => state?.priorities ? rankPolicies(COMPARISON_OFFERS, state.priorities) : [], [state?.priorities]);
+  const ranked = useMemo(() => state?.priorities ? rankPolicies(COMPARISON_OFFERS, state.priorities) : [], [state]);
 
   const exportSession = useCallback(() => {
     if (!state) return null;
