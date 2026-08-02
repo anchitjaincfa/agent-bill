@@ -32,16 +32,14 @@ test("switching and renewal education remain directly accessible without session
 });
 
 test("invalid portable UI storage is rejected and safely restored", async ({ page }) => {
-  await page.goto("/start");
-  await expect(page.getByRole("heading", { name: /see the trade-offs/i })).toBeVisible();
-  await page.evaluate(() => {
+  await page.addInitScript(() => {
     sessionStorage.setItem("agent-bill:flow-ui:v1", JSON.stringify({
       extraction: { annualPremiumCents: "not-a-number" },
       clarifications: { financed: "maybe" },
     }));
   });
-  await page.reload({ waitUntil: "networkidle" });
-  await expect(page.getByTestId("flow-notice")).toContainText("invalid", { timeout: 10_000 });
+  await page.goto("/start");
+  await expect(page.getByTestId("flow-notice")).toContainText("invalid");
   await page.getByRole("button", { name: /start the walkthrough/i }).click();
   await expect(page).toHaveURL(/\/policy$/);
 });
