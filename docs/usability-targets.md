@@ -30,28 +30,26 @@ driver records, claim details, or other sensitive information.
 3. Predict what may happen when one priority becomes more important.
 4. Change that priority and describe why the ordering changed.
 5. Compare two fictional offers and identify one coverage-match tradeoff and one
-   aggregate-deductible tradeoff.
+   aggregate-policy-deductible tradeoff.
 6. Find the definition of deductible and explain it in the participant's words.
 7. Identify whether the result is a quote, recommendation, or purchase option.
 8. Find where the proposed production boundary is documented.
 
-## Comprehension targets
+## Comprehension and completion targets
 
-A successful round should show:
+Status: targets only. No moderated sessions have been completed, so none of these thresholds is claimed as achieved.
 
-- at least 80% correctly identify the experience as a fictional demo before
-  starting the flow;
-- at least 80% explain that visible priorities influence the ordering;
-- at least 70% describe normalization or proportional influence without being
-  shown the answer;
-- at least 90% find the score explanation and disclosure, reject the claim that
-  the first result is a recommendation, and name a meaningful coverage-match or
-  aggregate-deductible tradeoff; and
-- zero participants finish the session believing that a live quote, upload,
-  purchase, carrier connection, or licensed partner is available.
+After at least 8 completed sessions, a successful round should show:
 
-Use at least eight completed sessions when applying these iteration thresholds.
-They are directional product criteria, not statistically significant findings.
+- at least 80% correctly identify the experience as a fictional demo before starting the flow;
+- at least 80% explain why a visible priority change caused an observed reorder;
+- at least 70% successfully change a priority without moderator assistance;
+- at least 70% describe normalization or proportional influence without being shown the answer;
+- at least 90% complete the end-to-end flow in under 4 minutes;
+- at least 90% find the score explanation and disclosure, reject the claim that the first result is a recommendation, and name a meaningful coverage-match or aggregate-policy-deductible tradeoff; and
+- zero participants finish believing that a live quote, upload, purchase, carrier connection, or licensed partner is available.
+
+These are directional product criteria, not statistically significant findings.
 
 ## Behavioral and accessibility targets
 
