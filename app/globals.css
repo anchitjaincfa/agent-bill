@@ -35,8 +35,10 @@ body {
   color: var(--text);
 }
 
-a {
-  color: inherit;
+@layer base {
+  a {
+    color: inherit;
+  }
 }
 
 button,
