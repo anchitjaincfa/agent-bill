@@ -148,7 +148,7 @@ function PersonaPicker() {
       <Heading eyebrow="Step 1 · Source" title="Choose a pre-parsed policy scenario." copy="Five deliberately different personas let you explore the full flow without entering names, addresses, vehicle IDs, or real policy documents." />
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" data-testid="persona-grid">
         {samples.map((sample, index) => (
-          <Card key={sample.id} elevated={state?.selectedCurrentSampleId === sample.id} className="flex h-full flex-col">
+          <Card key={sample.id} data-testid="persona-card" elevated={state?.selectedCurrentSampleId === sample.id} className="flex h-full flex-col">
             <CardHeader>
               <div className="flex items-start justify-between gap-3"><p className="text-xs font-black uppercase tracking-wider text-emerald-700">Scenario {index + 1}</p><span className="rounded-full bg-slate-100 px-2 py-1 text-xs font-bold text-slate-600">Auto</span></div>
               <h2 className="text-xl font-black tracking-tight">{sample.personaLabel}</h2>
