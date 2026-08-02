@@ -10,17 +10,7 @@ export const disclosureTestIds = [
 ] as const;
 
 export async function stabilizeVisuals(page: Page): Promise<void> {
-  await page.addStyleTag({
-    content: `
-      *, *::before, *::after {
-        animation-duration: 0s !important;
-        animation-delay: 0s !important;
-        caret-color: transparent !important;
-        scroll-behavior: auto !important;
-        transition-duration: 0s !important;
-      }
-    `,
-  });
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.evaluate(async () => {
     await document.fonts.ready;
   });
@@ -43,10 +33,13 @@ export async function assertDisclosureContract(page: Page): Promise<void> {
     await expect(fictionalOffers.nth(index)).toContainText(/fictional/i);
   }
 
-  await expect(page.locator('[data-disclosure-channel="print-watermark"]')).toHaveCount(1);
+  await expect(page.locator('[data-disclosure-channel="print-watermark"]')).toHaveCount(0);
 }
 
-export async function assertPrintChannel(page: Page): Promise<void> {
+export async function assertOfferBadgePrintRendering(page: Page): Promise<void> {
   await page.emulateMedia({ media: "print" });
-  await expect(page.locator('[data-disclosure-channel="print-watermark"]')).toBeVisible();
+  const badge = page.getByTestId("disclosure-offer-card-badge").first();
+  await expect(badge).toBeVisible();
+  await expect(badge).toContainText("DEMO - NOT A QUOTE");
+  await expect(badge).toContainText(/fictional carrier/i);
 }

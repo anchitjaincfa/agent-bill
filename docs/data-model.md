@@ -21,7 +21,7 @@ The fixture names are an allowlist. Before a release tag, maintainers compare no
 
 ## Policy and coverage terms
 
-A policy contains ids, a sample display name, annual premium and aggregate deductible in nonnegative integer cents, a complete eight-key presence map, a complete eight-key coverageTerms map, service/repair context, display-only extras/exclusions, and sampleOnly true.
+A policy contains ids, a sample display name, annual premium and aggregate policy deductible in nonnegative integer cents, a complete eight-key presence map, a complete eight-key coverageTerms map, service/repair context, display-only extras/exclusions, and sampleOnly true.
 
 Every coverage term is strict and contains:
 
@@ -29,9 +29,11 @@ Every coverage term is strict and contains:
 - limitCents: nonnegative integer or null;
 - deductibleCents: nonnegative integer or null.
 
-An absent coverage must have both numeric fields null. Fixtures omitted at authoring are expanded deterministically by the parser into complete sample terms: liability-style keys receive sample limits, collision/comprehensive receive the aggregate deductible, rental reimbursement receives a sample limit, and non-monetary terms remain null. All five current samples and all eight offers therefore expose a complete map at runtime.
+An absent coverage in a normalized policy or fixture must have both numeric fields null. Fixtures omitted at authoring are expanded deterministically by the parser into complete sample terms: liability-style keys receive sample limits, collision/comprehensive receive the aggregate policy deductible, rental reimbursement receives a sample limit, and non-monetary terms remain null. All five current samples and all eight offers therefore expose a complete map at runtime.
 
-Coverage terms enable extraction and coverage-difference presentation. Ranking reads only present plus the separate aggregate deductible. Per-coverage limits/deductibles are deliberately unscored.
+Reviewed extraction terms intentionally retain their last-entered limit and deductible while a coverage is toggled absent, so toggling it back on restores the reviewer’s values. When reviewed inputs are converted into the normalized current policy used for comparison, absent terms are normalized to null before policy presentation or ranking.
+
+Coverage terms enable extraction and coverage-difference presentation. Ranking reads only present plus the separate aggregate policy deductible. Per-coverage limits/deductibles are deliberately unscored.
 
 The eight keys are bodily injury, property damage, collision, comprehensive, uninsured motorist, roadside, rental reimbursement, and gap.
 
@@ -45,7 +47,7 @@ There are eight comparison offers, one per approved carrier, and all eight enter
 
 ## Preferences and user state
 
-Preferences contain a unique must-have array plus exactly three 0/1/3 weights for annual premium, aggregate deductible, and must-have match. Empty means "none selected"; there are no defaults.
+Preferences contain a unique must-have array plus exactly three 0/1/3 weights for annual premium, aggregate policy deductible, and must-have match. Empty means "none selected"; there are no defaults.
 
 UserState version 1 stores only an allowlisted current-sample id, allowlisted unique offer ids, UUID session id, flow step, one acknowledgement, preferences, and timestamp. It never embeds imported policy data, so a crafted session export cannot introduce a real brand.
 

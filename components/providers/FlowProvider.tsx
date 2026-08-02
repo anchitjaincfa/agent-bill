@@ -144,15 +144,21 @@ const pathToStep = (route: AppRoute): FlowStep => {
   return route.slice(1) as FlowStep;
 };
 
+function secureSessionId(): string {
+  if (typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (value) => value.toString(16).padStart(2, "0"));
+  return [hex.slice(0, 4), hex.slice(4, 6), hex.slice(6, 8), hex.slice(8, 10), hex.slice(10, 16)]
+    .map((part) => part.join(""))
+    .join("-");
+}
+
 function blankState(step: FlowStep): UserState {
   return {
     schemaVersion: 1,
-    sessionId: typeof crypto.randomUUID === "function"
-      ? crypto.randomUUID()
-      : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (character) => {
-          const random = Math.floor(Math.random() * 16);
-          return (character === "x" ? random : (random & 0x3) | 0x8).toString(16);
-        }),
+    sessionId: secureSessionId(),
     currentStep: step,
     comparisonAcknowledged: false,
     selectedCurrentSampleId: null,
@@ -348,8 +354,6 @@ export function FlowProvider({ children }: { children: ReactNode }) {
         const next = {
           ...existing,
           present: value === "yes",
-          limitCents: value === "yes" ? existing.limitCents : null,
-          deductibleCents: value === "yes" ? existing.deductibleCents : null,
         };
         const edited = !original || next.present !== original.present || next.limitCents !== original.limitCents || next.deductibleCents !== original.deductibleCents;
         return { ...current, terms: { ...current.terms, [coverage]: { ...next, edited } } };

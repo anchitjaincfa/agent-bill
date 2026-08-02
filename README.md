@@ -16,7 +16,7 @@ Teach users how coverage comparisons and explicit weighting can change the order
 - Accessible responsive UI
 - Deterministic fictional fixtures
 - Client-only demo state
-- GitHub Actions quality gates
-- Vercel deployment with noindex and deployment protection
+- GitHub Actions quality gates with deterministic installs, browser tests, and manually reviewed CodeQL SARIF
+- Vercel previews protected by Vercel Authentication; the Hobby-plan canonical owner-testing URL remains public but noindex
 
-See `docs/implementation-plan.md` once the planning milestone lands.
+See `docs/implementation-plan.md` for the reviewed delivery plan and `docs/security.md` for the release gates.

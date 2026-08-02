@@ -18,7 +18,9 @@ const STEPS: ReadonlyArray<{ href: AppRoute; label: string }> = [
 
 export function FlowShell({ route, children }: { route: AppRoute; children: ReactNode }) {
   const { notice, storageStatus, state } = useFlow();
-  const currentIndex = STEPS.findIndex((step) => route === step.href || (route.startsWith("/offer/") && step.href === "/compare"));
+  const currentIndex = route === "/acknowledge"
+    ? STEPS.findIndex((step) => step.href === "/compare")
+    : STEPS.findIndex((step) => route === step.href || (route.startsWith("/offer/") && step.href === "/compare"));
 
   return (
     <div className="min-h-dvh bg-slate-950 text-slate-950">
@@ -32,14 +34,19 @@ export function FlowShell({ route, children }: { route: AppRoute; children: Reac
           </nav>
         </div>
         {route !== "/" && route !== "/start" && route !== "/manage" ? (
-          <div className="mx-auto w-full max-w-7xl overflow-x-auto px-4 pb-4 sm:px-6 lg:px-8">
+          <div
+            role="region"
+            aria-label="Scrollable comparison progress"
+            tabIndex={0}
+            className="mx-auto w-full max-w-7xl overflow-x-auto px-4 pb-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 sm:px-6 lg:px-8"
+          >
             <ol className="flex min-w-max items-center gap-2 text-xs font-bold uppercase tracking-wide" aria-label="Comparison progress">
               {STEPS.map((step, index) => {
                 const complete = currentIndex > index || (state?.comparisonAcknowledged && step.href === "/compare");
                 const current = currentIndex === index;
                 return (
                   <li key={step.href} aria-current={current ? "step" : undefined} className="flex items-center gap-2">
-                    <span className={current ? "rounded-full bg-white px-3 py-1.5 text-slate-950" : complete ? "rounded-full bg-emerald-400/20 px-3 py-1.5 text-emerald-200" : "rounded-full bg-white/5 px-3 py-1.5 text-slate-500"}>
+                    <span className={current ? "rounded-full bg-white px-3 py-1.5 text-slate-950" : complete ? "rounded-full bg-emerald-400/20 px-3 py-1.5 text-emerald-200" : "rounded-full bg-white/5 px-3 py-1.5 text-slate-400"}>
                       {complete ? "✓ " : ""}{step.label}
                     </span>
                     {index < STEPS.length - 1 ? <span aria-hidden="true" className="text-slate-700">→</span> : null}
@@ -54,7 +61,7 @@ export function FlowShell({ route, children }: { route: AppRoute; children: Reac
         {notice ? <Callout role="status" tone={storageStatus === "unavailable" ? "caution" : "info"} className="mb-6" data-testid="flow-notice">{notice}</Callout> : null}
         {children}
       </main>
-      <footer className="border-t border-white/10 px-4 py-8 text-center text-xs leading-5 text-slate-500">
+      <footer className="border-t border-white/10 px-4 py-8 text-center text-xs leading-5 text-slate-400">
         Built to make the ordering legible: your choices, the sample inputs, and every scored factor stay visible.
       </footer>
     </div>

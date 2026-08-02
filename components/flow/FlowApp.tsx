@@ -34,7 +34,7 @@ import { FlowShell } from "./FlowShell";
 
 const criteria: ReadonlyArray<{ id: Criterion; label: string; help: string }> = [
   { id: "annualPremium", label: "Lower annual premium", help: "Uses the displayed annual sample premium." },
-  { id: "deductible", label: "Lower deductible", help: "Uses the displayed sample deductible." },
+  { id: "deductible", label: "Lower aggregate policy deductible", help: "Uses the displayed aggregate policy deductible." },
   { id: "mustHaveMatch", label: "Must-have coverage match", help: "Checks only coverages you explicitly mark as required." },
 ];
 const clarificationQuestions: ReadonlyArray<{
@@ -161,7 +161,7 @@ function PersonaPicker() {
             <CardBody className="mt-auto">
               <dl className="grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-3 text-sm">
                 <div><dt className="text-slate-500">Annual</dt><dd className="font-bold">{dollars(sample.policy.annualPremiumCents)}</dd></div>
-                <div><dt className="text-slate-500">Deductible</dt><dd className="font-bold">{dollars(sample.policy.deductibleCents)}</dd></div>
+                <div><dt className="text-slate-500">Aggregate policy deductible</dt><dd className="font-bold">{dollars(sample.policy.deductibleCents)}</dd></div>
               </dl>
               <Button fullWidth className="mt-4" onClick={() => selectPersona(sample.id)}>Use this scenario</Button>
             </CardBody>
@@ -184,7 +184,7 @@ function ExtractionReview() {
         <CardBody className="grid gap-5 md:grid-cols-2">
           {(["annualPremiumCents", "deductibleCents"] as const).map((key) => {
             const edited = key === "annualPremiumCents" ? extraction.annualPremiumEdited : extraction.deductibleEdited;
-            return <label key={key} className="space-y-2"><span className="flex items-center justify-between gap-2 text-sm font-bold"><span>{key === "annualPremiumCents" ? "Annual premium" : "Policy deductible"}</span>{marker(edited)}</span><span className="relative block"><span className="absolute left-3 top-2.5 text-slate-500">$</span><input aria-label={key === "annualPremiumCents" ? "Annual premium" : "Policy deductible"} type="number" min="0" step="50" className={`${controlClassName} pl-7`} value={inputDollars(extraction[key])} onChange={(event) => updatePolicyAmount(key, Number(event.currentTarget.value) * 100)} /></span></label>;
+            return <label key={key} className="space-y-2"><span className="flex items-center justify-between gap-2 text-sm font-bold"><span>{key === "annualPremiumCents" ? "Annual premium" : "Aggregate policy deductible"}</span>{marker(edited)}</span><span className="relative block"><span className="absolute left-3 top-2.5 text-slate-500">$</span><input aria-label={key === "annualPremiumCents" ? "Annual premium" : "Aggregate policy deductible"} type="number" min="0" step="50" className={`${controlClassName} pl-7`} value={inputDollars(extraction[key])} onChange={(event) => updatePolicyAmount(key, Number(event.currentTarget.value) * 100)} /></span></label>;
           })}
         </CardBody>
       </Card>
@@ -194,7 +194,7 @@ function ExtractionReview() {
           return (
             <Card key={key} className={term.edited ? "border-blue-300" : undefined}>
               <CardBody className="grid gap-4 pt-5 md:grid-cols-[1.25fr_1fr_1fr] md:items-end">
-                <label className="flex min-h-11 cursor-pointer items-center gap-3"><input type="checkbox" checked={term.present} onChange={(event) => updateTerm(key, { present: event.currentTarget.checked, limitCents: event.currentTarget.checked ? term.limitCents : null, deductibleCents: event.currentTarget.checked ? term.deductibleCents : null })} className="size-5 accent-slate-950" /><span><span className="block font-bold">{COVERAGE_LABELS[key]}</span>{marker(term.edited)}</span></label>
+                <label className="flex min-h-11 cursor-pointer items-center gap-3"><input type="checkbox" checked={term.present} onChange={(event) => updateTerm(key, { present: event.currentTarget.checked, limitCents: term.limitCents, deductibleCents: term.deductibleCents })} className="size-5 accent-slate-950" /><span><span className="block font-bold">{COVERAGE_LABELS[key]}</span>{marker(term.edited)}</span></label>
                 <label className="space-y-2 text-sm font-bold"><span>Coverage limit</span><span className="relative block"><span className="absolute left-3 top-2.5 text-slate-500">$</span><input aria-label={`${COVERAGE_LABELS[key]} limit`} type="number" min="0" step="500" disabled={!term.present} placeholder="Not specified" className={`${controlClassName} pl-7`} value={inputDollars(term.limitCents)} onChange={(event) => updateTerm(key, { limitCents: event.currentTarget.value ? Number(event.currentTarget.value) * 100 : null })} /></span></label>
                 <label className="space-y-2 text-sm font-bold"><span>Coverage deductible</span><span className="relative block"><span className="absolute left-3 top-2.5 text-slate-500">$</span><input aria-label={`${COVERAGE_LABELS[key]} deductible`} type="number" min="0" step="50" disabled={!term.present} placeholder="Not specified" className={`${controlClassName} pl-7`} value={inputDollars(term.deductibleCents)} onChange={(event) => updateTerm(key, { deductibleCents: event.currentTarget.value ? Number(event.currentTarget.value) * 100 : null })} /></span></label>
               </CardBody>
@@ -230,13 +230,19 @@ function Clarify() {
 }
 
 function Priorities() {
-  const { savePriorities } = useFlow();
-  const [assignments, setAssignments] = useState<Record<Criterion, 0 | 1 | 2 | null>>({
-    annualPremium: null,
-    deductible: null,
-    mustHaveMatch: null,
-  });
-  const [mustHaves, setMustHaves] = useState<CoverageKey[]>([]);
+  const { savePriorities, state } = useFlow();
+  const savedPriorities = state?.priorities;
+  const [assignments, setAssignments] = useState<Record<Criterion, 0 | 1 | 2 | null>>(() =>
+    Object.fromEntries(
+      criteria.map(({ id }) => {
+        const weight = savedPriorities?.weights[id];
+        return [id, weight === 3 ? 0 : weight === 1 ? 1 : weight === 0 ? 2 : null];
+      }),
+    ) as Record<Criterion, 0 | 1 | 2 | null>,
+  );
+  const [mustHaves, setMustHaves] = useState<CoverageKey[]>(() => [
+    ...(savedPriorities?.mustHaveCoverages ?? []),
+  ]);
   const assignRank = (criterion: Criterion, rank: 0 | 1 | 2) => {
     setAssignments((current) => {
       const next = { ...current };
@@ -253,7 +259,7 @@ function Priorities() {
     .map((criterion) => criterion.id);
   return (
     <>
-      <Heading eyebrow="Step 4 · Priorities" title="Create an order—there are no defaults." copy="Assign every scored criterion a unique first, second, or third position. Then mark any coverage that must be present; choosing none is a supported choice." />
+      <Heading eyebrow="Step 4 · Priorities" title="Create an order—there are no defaults." copy="Assign every scored criterion a unique first, second, or third position. Saved choices return when you edit them; a new walkthrough starts empty. Choosing no must-haves is supported." />
       <div className="grid gap-6 lg:grid-cols-[.95fr_1.05fr]">
         <Card elevated><CardHeader><h2 className="text-xl font-black">Ordinal scoring priorities</h2><p className="text-sm leading-6 text-slate-600">First maps to weight 3, second to 1, and third to 0. Assigning an occupied position swaps the other criterion into the prior position.</p></CardHeader><CardBody className="space-y-4">{criteria.map((criterion) => {
           const currentRank = assignments[criterion.id];
@@ -281,10 +287,10 @@ function Acknowledge() {
 function EdgeState({ state }: { state: string | null }) {
   if (!state) return null;
   const messages: Record<string, string> = {
-    "all-zero": "All active weights are zero. The ranking engine falls back to equal effective weights and says so here.",
-    "ties": "Tie audit mode: equal totals use lower annual premium, then stable offer ID, so refreshes do not reshuffle the order.",
-    "storage-unavailable": "Storage-unavailable preview: the flow remains usable in memory and explains the refresh/export limitation.",
-    "zero-must-have": "Zero must-haves selected: coverage match is inactive and contributes no score.",
+    "all-zero": "All-zero-weight explanation: when every active requested weight is zero, the ranking engine uses equal effective weights.",
+    "ties": "Tie rule: if two totals are equal, lower annual premium and then stable offer ID determine the order.",
+    "storage-unavailable": "Storage fallback explanation: if browser storage is unavailable, the flow stays usable in memory and explains refresh and export limits.",
+    "zero-must-have": "Zero-must-have explanation: when none are selected, coverage match is inactive and contributes no score.",
   };
   return messages[state] ? <Callout tone="info" className="mb-6" data-testid={`edge-${state}`}>{messages[state]}</Callout> : null;
 }
@@ -308,10 +314,10 @@ function Compare({ edgeState }: { edgeState: string | null }) {
                 <div className="flex items-center justify-between bg-slate-950 px-5 py-3 text-white"><span className="text-sm font-black uppercase tracking-wide">Order {entry.rank}</span><span className="text-2xl font-black tabular-nums">{Math.round(entry.totalScore)}<span className="text-sm text-slate-400"> / 100</span></span></div>
                 <CardHeader><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-sm font-semibold text-slate-500">{policy.serviceModel.replace("-", " ")} service</p><h2 className="mt-1 text-2xl font-black tracking-tight">{policy.displayName}</h2></div><OfferCardBadge fictionalCarrier={fictionalCarrier(policy)} /></div></CardHeader>
                 <CardBody>
-                  <dl className="grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-4"><div><dt className="text-xs font-bold uppercase tracking-wide text-slate-500">Annual premium</dt><dd className="mt-1 text-xl font-black">{dollars(policy.annualPremiumCents)}</dd></div><div><dt className="text-xs font-bold uppercase tracking-wide text-slate-500">Deductible</dt><dd className="mt-1 text-xl font-black">{dollars(policy.deductibleCents)}</dd></div></dl>
+                  <dl className="grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-4"><div><dt className="text-xs font-bold uppercase tracking-wide text-slate-500">Annual premium</dt><dd className="mt-1 text-xl font-black">{dollars(policy.annualPremiumCents)}</dd></div><div><dt className="text-xs font-bold uppercase tracking-wide text-slate-500">Aggregate policy deductible</dt><dd className="mt-1 text-xl font-black">{dollars(policy.deductibleCents)}</dd></div></dl>
                   <div className="mt-5"><p className="text-sm font-black">Why this score</p><ul className="mt-2 space-y-2">{(["annualPremium","deductible","mustHaveMatch"] as const).map((criterion) => {
                     const item = breakdown[criterion];
-                    return <li key={criterion} className="grid grid-cols-[1fr_auto] gap-3 text-sm"><span className={item.active ? "text-slate-700" : "text-slate-400"}>{criteria.find((candidate) => candidate.id === criterion)?.label}{!item.active ? " · inactive" : ""}</span><span className="font-bold tabular-nums">{item.score === null ? "—" : `${Math.round(item.score)} × ${item.effectiveWeight}`}</span></li>;
+                    return <li key={criterion} className="grid grid-cols-[1fr_auto] gap-3 text-sm"><span className={item.active ? "text-slate-700" : "text-slate-600"}>{criteria.find((candidate) => candidate.id === criterion)?.label}{!item.active ? " · inactive" : ""}</span><span className="font-bold tabular-nums">{item.score === null ? "—" : `${Math.round(item.score)} × ${item.effectiveWeight}`}</span></li>;
                   })}</ul></div>
                   <div className="mt-5 grid grid-cols-2 gap-3 text-sm"><div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3"><span className="block text-xl font-black text-emerald-900">+{delta.added}</span><span className="text-emerald-900">coverages added</span></div><div className={delta.missing ? "rounded-xl border border-amber-300 bg-amber-50 p-3" : "rounded-xl border border-slate-200 bg-slate-50 p-3"}><span className="block text-xl font-black">−{delta.missing}</span><span>current coverages missing</span></div></div>
                   <div className="mt-5 grid gap-4 sm:grid-cols-2"><div><p className="text-xs font-black uppercase tracking-wide text-slate-500">Unscored extras</p><ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-slate-700">{policy.extraCoverages.map((item) => <li key={item}>{item}</li>)}</ul></div><div><p className="text-xs font-black uppercase tracking-wide text-slate-500">Unscored exclusions</p><ul className="mt-2 list-disc space-y-1 pl-4 text-sm text-slate-700">{policy.exclusions.map((item) => <li key={item}>{item}</li>)}</ul></div></div>
@@ -338,7 +344,7 @@ function OfferDetail({ id }: { id: string }) {
     <>
       <Link href="/compare" className="mb-6 inline-flex font-bold text-white underline underline-offset-4">← Back to all offers</Link>
       <div className="grid gap-6 lg:grid-cols-[1.15fr_.85fr]">
-        <Card elevated data-fictional-offer={policy.id}><CardHeader><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-sm font-black uppercase tracking-wide text-emerald-700">Order {entry.rank} · {Math.round(entry.totalScore)} / 100</p><h1 className="mt-2 text-3xl font-black tracking-tight">{policy.displayName}</h1></div><OfferCardBadge fictionalCarrier={fictionalCarrier(policy)} /></div></CardHeader><CardBody><dl className="grid grid-cols-2 gap-4 rounded-xl bg-slate-50 p-4"><div><dt className="text-sm text-slate-500">Annual premium</dt><dd className="text-2xl font-black">{dollars(policy.annualPremiumCents)}</dd></div><div><dt className="text-sm text-slate-500">Deductible</dt><dd className="text-2xl font-black">{dollars(policy.deductibleCents)}</dd></div><div><dt className="text-sm text-slate-500">Service</dt><dd className="font-bold capitalize">{policy.serviceModel.replace("-", " ")}</dd></div><div><dt className="text-sm text-slate-500">Repair access</dt><dd className="font-bold capitalize">{policy.repairModel.replace("-", " ")}</dd></div></dl><Button className="mt-5" variant={selected ? "secondary" : "primary"} onClick={() => toggleOffer(policy.id as ComparisonOfferId)}>{selected ? "Remove from shortlist" : "Add to shortlist"}</Button></CardBody></Card>
+        <Card elevated data-fictional-offer={policy.id}><CardHeader><div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-sm font-black uppercase tracking-wide text-emerald-700">Order {entry.rank} · {Math.round(entry.totalScore)} / 100</p><h1 className="mt-2 text-3xl font-black tracking-tight">{policy.displayName}</h1></div><OfferCardBadge fictionalCarrier={fictionalCarrier(policy)} /></div></CardHeader><CardBody><dl className="grid grid-cols-2 gap-4 rounded-xl bg-slate-50 p-4"><div><dt className="text-sm text-slate-500">Annual premium</dt><dd className="text-2xl font-black">{dollars(policy.annualPremiumCents)}</dd></div><div><dt className="text-sm text-slate-500">Aggregate policy deductible</dt><dd className="text-2xl font-black">{dollars(policy.deductibleCents)}</dd></div><div><dt className="text-sm text-slate-500">Service</dt><dd className="font-bold capitalize">{policy.serviceModel.replace("-", " ")}</dd></div><div><dt className="text-sm text-slate-500">Repair access</dt><dd className="font-bold capitalize">{policy.repairModel.replace("-", " ")}</dd></div></dl><Button className="mt-5" variant={selected ? "secondary" : "primary"} onClick={() => toggleOffer(policy.id as ComparisonOfferId)}>{selected ? "Remove from shortlist" : "Add to shortlist"}</Button></CardBody></Card>
         <Card><CardHeader><h2 className="text-xl font-black">Score factors</h2></CardHeader><CardBody><ul className="space-y-4">{(["annualPremium","deductible","mustHaveMatch"] as const).map((criterion) => { const item=entry.breakdown[criterion]; return <li key={criterion}><div className="flex justify-between gap-4 text-sm font-bold"><span>{criteria.find((candidate) => candidate.id===criterion)?.label}</span><span>{item.score===null ? "Inactive" : `${Math.round(item.score)} × ${item.effectiveWeight}`}</span></div>{item.score!==null ? <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-200"><div className="h-full rounded-full bg-emerald-700" style={{width:`${Math.round(item.score)}%`}} /></div> : null}</li>; })}</ul><ScoreExplainer className="mt-5" /></CardBody></Card>
       </div>
       <section className="mt-6"><TableFrame><Table><caption className="sr-only">Coverage values for current reviewed inputs and selected sample offer</caption><TableHead><tr><TableHeaderCell>Coverage</TableHeaderCell><TableHeaderCell>Reviewed current</TableHeaderCell><TableHeaderCell>{policy.displayName}</TableHeaderCell></tr></TableHead><TableBody>{COVERAGE_KEYS.map((key) => <tr key={key}><TableHeaderCell scope="row">{COVERAGE_LABELS[key]}</TableHeaderCell><TableCell>{current?.coverages[key] ? `${dollars(current.coverageTerms[key].limitCents)} limit · ${dollars(current.coverageTerms[key].deductibleCents)} deductible` : "Not present"}</TableCell><TableCell>{policy.coverages[key] ? `${dollars(policy.coverageTerms[key].limitCents)} limit · ${dollars(policy.coverageTerms[key].deductibleCents)} deductible` : "Not present"}</TableCell></tr>)}</TableBody></Table></TableFrame></section>
@@ -357,7 +363,7 @@ function Switching() {
         ["2", "Confirm binding", "Get explicit confirmation from the replacement carrier and record the effective timestamp."],
         ["3", "Prevent a gap", "Align the old cancellation after the new effective timestamp, accounting for time zones."],
         ["4", "Keep evidence", "Save confirmations, payment receipts, ID cards, and the old-policy cancellation record."],
-      ].map(([number,title,text]) => <Card key={number}><CardHeader><span className="text-3xl font-black text-emerald-700">{number}</span><h2 className="text-xl font-black">{title}</h2></CardHeader><CardBody><p className="text-sm leading-6 text-slate-600">{text}</p></CardBody></Card>)}</ol>
+      ].map(([number,title,text]) => <li key={number}><Card><CardHeader><span className="text-3xl font-black text-emerald-700">{number}</span><h2 className="text-xl font-black">{title}</h2></CardHeader><CardBody><p className="text-sm leading-6 text-slate-600">{text}</p></CardBody></Card></li>)}</ol>
       <div className="mt-6 flex justify-end"><Link href="/renewal" className="inline-flex min-h-12 items-center rounded-xl bg-white px-5 py-2.5 font-bold text-slate-950">Review renewal timing →</Link></div>
     </>
   );

@@ -21,9 +21,10 @@ test("redirects a deep link to the next required step", async ({ page }) => {
 });
 
 test("recovers from corrupt client-side state", async ({ page }) => {
+  await page.addInitScript(() => {
+    sessionStorage.setItem("agent-bill:sample-session:v1", "{not-json");
+  });
   await page.goto("/start");
-  await page.evaluate(() => sessionStorage.setItem("agent-bill:sample-session:v1", "{not-json"));
-  await page.reload();
   await expect(page.getByTestId("flow-notice")).toContainText("unreadable session data");
   await page.getByRole("button", { name: /start the walkthrough/i }).click();
   await expect(page).toHaveURL(/\/policy$/);

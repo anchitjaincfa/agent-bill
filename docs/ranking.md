@@ -6,11 +6,11 @@ The ranking is deterministic, local-only, and explanatory. It ranks eight fictio
 
 ## Inputs
 
-Each offer contributes annual premium in integer cents, one aggregate deductible in integer cents, and presence booleans from a complete coverage map.
+Each offer contributes annual premium in integer cents, one aggregate policy deductible in integer cents, and presence booleans from a complete coverage map.
 
 Per-coverage display terms also record presence, limit cents or null, and deductible cents or null for every coverage. Those richer terms support extraction and side-by-side explanation, but only presence feeds must-have matching and only the aggregate policy deductible feeds the deductible dimension.
 
-The user contributes zero or more must-have coverages and one ordinal weight for each of exactly three scored criteria: annual premium, aggregate deductible, and must-have coverage match.
+The user contributes zero or more must-have coverages and one ordinal weight for each of exactly three scored criteria: annual premium, aggregate policy deductible, and must-have coverage match.
 
 Weights are exactly 0, 1, or 3:
 
@@ -20,7 +20,7 @@ Weights are exactly 0, 1, or 3:
 
 ## Active criteria
 
-Annual premium and aggregate deductible are always active. Must-have match is active only when at least one must-have coverage is selected.
+Annual premium and aggregate policy deductible are always active. Must-have match is active only when at least one must-have coverage is selected.
 
 An inactive criterion has null raw value, null score, effective weight 0, and weighted score 0. An empty must-have list is never a perfect match.
 
@@ -30,7 +30,7 @@ If every active requested weight is zero, every active criterion receives effect
 
 ## Criterion scores
 
-Premium and aggregate deductible use candidate-set lower-is-better min-max normalization:
+Premium and aggregate policy deductible use candidate-set lower-is-better min-max normalization:
 
 score(value) = ((max - value) / (max - min)) * 100
 
