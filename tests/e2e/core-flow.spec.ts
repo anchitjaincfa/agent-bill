@@ -19,7 +19,7 @@ test("completes the guarded flow and renders all eight scored offers", async ({ 
     await page.getByRole("radiogroup").nth(index).getByRole("radio").first().check({ force: true });
   }
   await page.getByRole("button", { name: "Set priorities" }).click();
-  await expect(page).toHaveURL(/\/priorities^@);
+  await expect(page).toHaveURL(/\/priorities$/);
 
   const priorityGroups = page.locator("fieldset").filter({ has: page.locator("input[name^='rank-']") });
   await priorityGroups.nth(0).getByText("1st", { exact: true }).click();
