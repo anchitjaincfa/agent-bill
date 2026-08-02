@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { z } from "zod";
 import {
   createContext,
   useCallback,
@@ -96,6 +97,37 @@ interface FlowContextValue {
   deleteSession: () => void;
 }
 
+const ExtractedTermSchema = z.object({
+  present: z.boolean(),
+  limitCents: z.number().int().nonnegative().nullable(),
+  deductibleCents: z.number().int().nonnegative().nullable(),
+  edited: z.boolean(),
+}).strict();
+const ExtractedPolicySchema = z.object({
+  annualPremiumCents: z.number().int().nonnegative(),
+  deductibleCents: z.number().int().nonnegative(),
+  annualPremiumEdited: z.boolean(),
+  deductibleEdited: z.boolean(),
+  terms: z.record(z.enum(COVERAGE_KEYS), ExtractedTermSchema),
+}).strict();
+const ClarificationsSchema = z.object({
+  financed: z.enum(["yes", "no"]).optional(),
+  replacementTransport: z.enum(["yes", "no"]).optional(),
+  roadsideReliance: z.enum(["yes", "no"]).optional(),
+  repairChoice: z.enum(["any-shop", "network-only"]).optional(),
+  renewalWindow: z.enum(["under-30", "30-60", "over-60"]).optional(),
+}).strict();
+const PortableUiSchema = z.object({
+  extraction: ExtractedPolicySchema.nullable(),
+  clarifications: ClarificationsSchema,
+}).strict();
+const FlowEnvelopeSchema = z.object({
+  format: z.literal("agent-bill-flow-session"),
+  version: z.literal(1),
+  core: z.unknown(),
+  ui: PortableUiSchema,
+}).strict();
+
 const FlowContext = createContext<FlowContextValue | null>(null);
 const UI_STORAGE_KEY = "agent-bill:flow-ui:v1";
 const memoryCache: {
@@ -173,16 +205,14 @@ export function FlowProvider({ children }: { children: ReactNode }) {
       const uiRaw = window.sessionStorage.getItem(UI_STORAGE_KEY);
       if (uiRaw) {
         try {
-          const parsed = JSON.parse(uiRaw) as {
-            extraction?: ExtractedPolicy;
-            clarifications?: Partial<Clarifications>;
-          };
-          restoredExtraction = parsed.extraction ?? null;
-          restoredClarifications = parsed.clarifications ?? {};
+          const parsed = PortableUiSchema.parse(JSON.parse(uiRaw) as unknown);
+          restoredExtraction = parsed.extraction;
+          restoredClarifications = parsed.clarifications;
         } catch {
           window.sessionStorage.removeItem(UI_STORAGE_KEY);
           restoredExtraction = null;
           restoredClarifications = {};
+          restoredNotice = "Saved reviewed inputs were invalid, so the source values were safely restored.";
         }
       }
     } catch {
@@ -399,17 +429,13 @@ export function FlowProvider({ children }: { children: ReactNode }) {
   }, [clarifications, extraction, state]);
   const importSession = useCallback((serialized: string) => {
     try {
-      const parsed = JSON.parse(serialized) as {
-        format?: string;
-        version?: number;
-        core?: unknown;
-        ui?: { extraction?: ExtractedPolicy; clarifications?: Partial<Clarifications> };
-      };
-      const wrapped = parsed.format === "agent-bill-flow-session" && parsed.version === 1;
-      const imported = importUserState(wrapped ? JSON.stringify(parsed.core) : serialized);
+      const unknownPayload: unknown = JSON.parse(serialized);
+      const appearsWrapped = typeof unknownPayload === "object" && unknownPayload !== null && "format" in unknownPayload;
+      const envelope = appearsWrapped ? FlowEnvelopeSchema.parse(unknownPayload) : null;
+      const imported = importUserState(envelope ? JSON.stringify(envelope.core) : serialized);
       const sample = CURRENT_POLICY_SAMPLES.find((candidate) => candidate.id === imported.selectedCurrentSampleId);
-      const restoredExtraction = wrapped && parsed.ui?.extraction ? parsed.ui.extraction : sample ? extractionFrom(sample) : null;
-      const restoredClarifications = wrapped ? parsed.ui?.clarifications ?? {} : {};
+      const restoredExtraction = envelope ? envelope.ui.extraction : sample ? extractionFrom(sample) : null;
+      const restoredClarifications = envelope ? envelope.ui.clarifications : {};
       persistState(imported);
       setExtraction(restoredExtraction);
       setClarifications(restoredClarifications);
