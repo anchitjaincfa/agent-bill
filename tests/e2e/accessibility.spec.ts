@@ -56,7 +56,7 @@ test("hidden radio-card controls expose a visible focus cue", async ({ page }) =
     await page.getByRole("radiogroup").nth(index).getByRole("radio").first().check({ force: true });
   }
   await page.getByRole("button", { name: "Set priorities" }).click();
-  await expect(page).toHaveURL(/\/priorities^@);
+  await expect(page).toHaveURL(/\/priorities$/);
 
   const firstRank = page.locator('input[name="rank-annualPremium"]').first();
   await firstRank.focus();
