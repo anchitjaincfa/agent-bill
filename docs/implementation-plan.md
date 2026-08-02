@@ -47,13 +47,13 @@ Accepted:
   2. offer-card badge;
   3. compare acknowledgement;
   4. score explainer;
-- print watermark is channel 2 rendered through print media, not a fifth channel;
+- offer-card badge remains visible through print media; there is no fifth channel or standalone watermark overlay;
 - no operations dashboard;
 - blueprint stays footer-only with explicit "none selected" and "not built" tokens;
 - renewal is timing-only and switching stays generic;
 - model five fictional current auto-policy personas separately from eight fictional comparison offers;
 - rank all eight offers;
-- attach complete per-coverage sample limits/deductibles for extraction and differences, while scoring only presence and aggregate deductible;
+- attach complete per-coverage sample limits/deductibles for extraction and differences, while scoring only presence and aggregate policy deductible;
 - expose transparent score breakdowns and tie rules.
 
 Rejected: hidden defaults, repeated modal acknowledgements, personalized switching instructions, implied advice, and telemetry UI.
@@ -86,7 +86,7 @@ Accepted:
 
 1. Strict schemas validate carriers, current-policy personas, offers, state, and imports.
 2. Deterministic fixtures provide eight allowlisted fictional carriers, five current-policy personas, eight offers, and complete per-coverage display terms.
-3. Pure functions rank all eight offers on exactly premium, aggregate deductible, and coverage-presence must-have match; per-coverage limits and deductibles remain unscored.
+3. Pure functions rank all eight offers on exactly premium, aggregate policy deductible, and coverage-presence must-have match; per-coverage limits and deductibles remain unscored.
 4. Browser storage owns state and supports import, export, and delete.
 5. FlowGuard teaches the final route sequence.
 6. Presentation renders four disclosure channels, with offer badge reused for print.

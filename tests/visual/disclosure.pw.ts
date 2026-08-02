@@ -1,44 +1,32 @@
 import { expect, test } from "@playwright/test";
 import {
   assertDisclosureContract,
-  assertPrintChannel,
+  assertOfferBadgePrintRendering,
   stabilizeVisuals,
   visualDisclosureHarnessPath,
 } from "./harness";
 
-test.describe.skip(
-  "fictional disclosure visual contract (pending dedicated harness route integration)",
-  () => {
-    test.beforeEach(async ({ page }) => {
-      await page.goto(visualDisclosureHarnessPath);
-      await stabilizeVisuals(page);
-    });
+test.describe("fictional disclosure rendering contract", () => {
+  test.beforeEach(async ({ page }) => {
+    const response = await page.goto(visualDisclosureHarnessPath);
+    expect(response?.status()).toBe(200);
+    await stabilizeVisuals(page);
+  });
 
-    test("keeps all channel 1 disclosure layers visible on desktop", async ({ page }) => {
-      await page.setViewportSize({ width: 1440, height: 1200 });
-      await assertDisclosureContract(page);
-      await expect(page).toHaveScreenshot("disclosure-desktop.png", {
-        fullPage: true,
-        animations: "disabled",
-      });
-    });
+  test("keeps exactly four disclosure channels visible on desktop", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1200 });
+    await assertDisclosureContract(page);
+  });
 
-    test("keeps standalone fictional markers visible on mobile", async ({ page }) => {
-      await page.setViewportSize({ width: 390, height: 844 });
-      await assertDisclosureContract(page);
-      await expect(page).toHaveScreenshot("disclosure-mobile.png", {
-        fullPage: true,
-        animations: "disabled",
-      });
-    });
+  test("keeps disclosure visible without horizontal overflow at 390 px", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await assertDisclosureContract(page);
+    const widths = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, content: document.documentElement.scrollWidth }));
+    expect(widths.content).toBeLessThanOrEqual(widths.viewport);
+  });
 
-    test("renders channel 2's print watermark", async ({ page }) => {
-      await assertDisclosureContract(page);
-      await assertPrintChannel(page);
-      await expect(page).toHaveScreenshot("disclosure-print.png", {
-        fullPage: true,
-        animations: "disabled",
-      });
-    });
-  },
-);
+  test("prints the existing offer badge without a fifth watermark channel", async ({ page }) => {
+    await assertDisclosureContract(page);
+    await assertOfferBadgePrintRendering(page);
+  });
+});
