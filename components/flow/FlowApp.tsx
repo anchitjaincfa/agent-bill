@@ -230,13 +230,19 @@ function Clarify() {
 }
 
 function Priorities() {
-  const { savePriorities } = useFlow();
-  const [assignments, setAssignments] = useState<Record<Criterion, 0 | 1 | 2 | null>>({
-    annualPremium: null,
-    deductible: null,
-    mustHaveMatch: null,
-  });
-  const [mustHaves, setMustHaves] = useState<CoverageKey[]>([]);
+  const { savePriorities, state } = useFlow();
+  const savedPriorities = state?.priorities;
+  const [assignments, setAssignments] = useState<Record<Criterion, 0 | 1 | 2 | null>>(() =>
+    Object.fromEntries(
+      criteria.map(({ id }) => {
+        const weight = savedPriorities?.weights[id];
+        return [id, weight === 3 ? 0 : weight === 1 ? 1 : weight === 0 ? 2 : null];
+      }),
+    ) as Record<Criterion, 0 | 1 | 2 | null>,
+  );
+  const [mustHaves, setMustHaves] = useState<CoverageKey[]>(() => [
+    ...(savedPriorities?.mustHaveCoverages ?? []),
+  ]);
   const assignRank = (criterion: Criterion, rank: 0 | 1 | 2) => {
     setAssignments((current) => {
       const next = { ...current };
@@ -253,7 +259,7 @@ function Priorities() {
     .map((criterion) => criterion.id);
   return (
     <>
-      <Heading eyebrow="Step 4 · Priorities" title="Create an order—there are no defaults." copy="Assign every scored criterion a unique first, second, or third position. Then mark any coverage that must be present; choosing none is a supported choice." />
+      <Heading eyebrow="Step 4 · Priorities" title="Create an order—there are no defaults." copy="Assign every scored criterion a unique first, second, or third position. Saved choices return when you edit them; a new walkthrough starts empty. Choosing no must-haves is supported." />
       <div className="grid gap-6 lg:grid-cols-[.95fr_1.05fr]">
         <Card elevated><CardHeader><h2 className="text-xl font-black">Ordinal scoring priorities</h2><p className="text-sm leading-6 text-slate-600">First maps to weight 3, second to 1, and third to 0. Assigning an occupied position swaps the other criterion into the prior position.</p></CardHeader><CardBody className="space-y-4">{criteria.map((criterion) => {
           const currentRank = assignments[criterion.id];
