@@ -89,4 +89,11 @@ describe("release runtime invariants", () => {
     expect(flow).not.toContain("Lower deductible");
     expect(flow).not.toContain("Policy deductible");
   });
+  it("keeps the native button reset from overriding component colors", () => {
+    const styles = readFileSync(join(repositoryRoot, "app/globals.css"), "utf8");
+    const reset = styles.match(/button,\s*input,\s*textarea,\s*select\s*\{([^}]*)\}/)?.[1] ?? "";
+    expect(reset).toContain("font: inherit");
+    expect(reset).not.toMatch(/\bcolor\s*:/);
+    expect(reset).not.toMatch(/\bbackground(?:-color)?\s*:/);
+  });
 });
