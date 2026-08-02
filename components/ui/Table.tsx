@@ -2,7 +2,15 @@ import type { HTMLAttributes, TableHTMLAttributes, ThHTMLAttributes, TdHTMLAttri
 import { cn } from "./cn";
 
 export function TableFrame({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("w-full overflow-x-auto rounded-xl border border-slate-200 bg-white", className)} {...props} />;
+  return (
+    <div
+      role="region"
+      aria-label="Scrollable data table"
+      tabIndex={0}
+      className={cn("w-full overflow-x-auto rounded-xl border border-slate-200 bg-white focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-emerald-700", className)}
+      {...props}
+    />
+  );
 }
 export function Table({ className, ...props }: TableHTMLAttributes<HTMLTableElement>) {
   return <table className={cn("w-full min-w-[36rem] border-collapse text-left text-sm", className)} {...props} />;
