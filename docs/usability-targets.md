@@ -15,7 +15,7 @@ driver records, claim details, or other sensitive information.
 
 ## Moderator setup
 
-- Use the protected demo deployment and fictional scenario.
+- Use an authenticated preview when available, or the direct noindex owner-testing URL, with a fictional scenario.
 - State that the session is research and the values are fictional.
 - Ask participants to think aloud without teaching the weighting method first.
 - Avoid language such as best policy, recommended, eligible, savings, quote, buy,

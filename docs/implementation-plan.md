@@ -130,7 +130,7 @@ Deliver footer-only blueprint, generic switching, renewal timing, session manage
 
 ### M4 - hardening and moderated validation
 
-Run unit, property, integration, end-to-end, accessibility, security-header, no-network, and print checks. Conduct moderated tests. Keep public sharing disabled until all Round 4 targets pass.
+Run unit, property, integration, end-to-end, accessibility, security-header, no-network, and print checks. Conduct moderated tests. Do not broadly promote the prototype as validated until all Round 4 targets pass. A direct, noindex owner-testing link may remain available.
 
 ### M5 - controlled release
 
