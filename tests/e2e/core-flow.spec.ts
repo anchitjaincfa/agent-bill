@@ -56,7 +56,8 @@ test("completes the guarded flow and renders all eight scored offers", async ({ 
   await expect(page.getByRole("button", { name: "Remove from shortlist", exact: true }).first()).toHaveAttribute("aria-pressed", "true");
 
   await page.getByRole("link", { name: "Inspect details" }).first().click();
-  await expect(page.getByRole("heading", { name: /sample$/i })).toBeVisible();
+  await expect(page).toHaveURL(/\/offer\/[a-z0-9-]+$/);
+  await expect(page.getByRole("heading", { level: 1, name: /sample$/i })).toBeVisible();
   await expect(page.getByRole("table")).toBeVisible();
   await page.getByRole("link", { name: /back to all offers/i }).click();
   await page.getByRole("button", { name: /read the switching guide/i }).click();
