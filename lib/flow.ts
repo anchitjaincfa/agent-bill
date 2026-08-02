@@ -34,6 +34,8 @@ export function evaluateFlowAccess(
     route === "/start" ||
     route === "/policy" ||
     route === "/blueprint" ||
+    route === "/switching" ||
+    route === "/renewal" ||
     route === "/manage"
   ) {
     return { allowed: true, redirectTo: null, reason: "allowed" };
