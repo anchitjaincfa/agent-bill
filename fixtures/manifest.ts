@@ -1,15 +1,20 @@
 import type { JsonValue } from "../lib/hash";
 import { hashCanonicalJson } from "../lib/hash";
 import { CARRIERS } from "./carriers";
-import { SAMPLE_POLICIES } from "./policies";
+import {
+  COMPARISON_OFFERS,
+  CURRENT_POLICY_SAMPLES,
+} from "./policies";
 
 export interface FixtureManifest {
   fixtureSet: "sample-auto-v1";
   hashAlgorithm: "fnv1a32-canonical-json";
   carrierCount: number;
-  policyCount: number;
+  currentPolicySampleCount: number;
+  comparisonOfferCount: number;
   carriersHash: string;
-  policiesHash: string;
+  currentPoliciesHash: string;
+  comparisonOffersHash: string;
   combinedHash: string;
 }
 
@@ -22,11 +27,17 @@ export function buildFixtureManifest(): FixtureManifest {
     fixtureSet: "sample-auto-v1",
     hashAlgorithm: "fnv1a32-canonical-json",
     carrierCount: CARRIERS.length,
-    policyCount: SAMPLE_POLICIES.length,
+    currentPolicySampleCount: CURRENT_POLICY_SAMPLES.length,
+    comparisonOfferCount: COMPARISON_OFFERS.length,
     carriersHash: hashCanonicalJson(asJsonValue(CARRIERS)),
-    policiesHash: hashCanonicalJson(asJsonValue(SAMPLE_POLICIES)),
+    currentPoliciesHash: hashCanonicalJson(asJsonValue(CURRENT_POLICY_SAMPLES)),
+    comparisonOffersHash: hashCanonicalJson(asJsonValue(COMPARISON_OFFERS)),
     combinedHash: hashCanonicalJson(
-      asJsonValue({ carriers: CARRIERS, policies: SAMPLE_POLICIES })
+      asJsonValue({
+        carriers: CARRIERS,
+        currentPolicies: CURRENT_POLICY_SAMPLES,
+        comparisonOffers: COMPARISON_OFFERS,
+      })
     ),
   };
 }
@@ -36,14 +47,5 @@ export const FIXTURE_MANIFEST = Object.freeze(buildFixtureManifest());
 export function verifyFixtureManifest(
   expected: FixtureManifest = FIXTURE_MANIFEST
 ): boolean {
-  const actual = buildFixtureManifest();
-  return (
-    actual.fixtureSet === expected.fixtureSet &&
-    actual.hashAlgorithm === expected.hashAlgorithm &&
-    actual.carrierCount === expected.carrierCount &&
-    actual.policyCount === expected.policyCount &&
-    actual.carriersHash === expected.carriersHash &&
-    actual.policiesHash === expected.policiesHash &&
-    actual.combinedHash === expected.combinedHash
-  );
+  return JSON.stringify(buildFixtureManifest()) === JSON.stringify(expected);
 }

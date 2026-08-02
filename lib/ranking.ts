@@ -8,8 +8,6 @@ export const CRITERION_IDS = [
   "annualPremium",
   "deductible",
   "mustHaveMatch",
-  "serviceModelMatch",
-  "repairModelMatch",
 ] as const;
 
 export type CriterionId = (typeof CRITERION_IDS)[number];
@@ -43,7 +41,10 @@ function range(values: readonly number[]): Range {
   };
 }
 
-export function normalizeLowerIsBetter(value: number, values: readonly number[]): number {
+export function normalizeLowerIsBetter(
+  value: number,
+  values: readonly number[]
+): number {
   if (values.length === 0) {
     throw new Error("At least one value is required for normalization.");
   }
@@ -75,16 +76,8 @@ function isCriterionActive(
   criterion: CriterionId,
   preferences: RankingPreferences
 ): boolean {
-  switch (criterion) {
-    case "mustHaveMatch":
-      return preferences.mustHaveCoverages.length > 0;
-    case "serviceModelMatch":
-      return preferences.preferredServiceModel !== null;
-    case "repairModelMatch":
-      return preferences.preferredRepairModel !== null;
-    default:
-      return true;
-  }
+  return criterion !== "mustHaveMatch" ||
+    preferences.mustHaveCoverages.length > 0;
 }
 
 function rawAndScore(
@@ -120,22 +113,7 @@ function rawAndScore(
       }
       return { rawValue: match, score: match };
     }
-    case "serviceModelMatch": {
-      const matches = policy.serviceModel === preferences.preferredServiceModel;
-      return { rawValue: matches ? 1 : 0, score: matches ? 100 : 0 };
-    }
-    case "repairModelMatch": {
-      const matches = policy.repairModel === preferences.preferredRepairModel;
-      return { rawValue: matches ? 1 : 0, score: matches ? 100 : 0 };
-    }
   }
-}
-
-function requestedWeight(
-  criterion: CriterionId,
-  preferences: RankingPreferences
-): 0 | 1 | 3 {
-  return preferences.weights[criterion];
 }
 
 function buildBreakdown(
@@ -147,17 +125,17 @@ function buildBreakdown(
     isCriterionActive(criterion, preferences)
   );
   const allActiveWeightsAreZero = activeCriteria.every(
-    (criterion) => requestedWeight(criterion, preferences) === 0
+    (criterion) => preferences.weights[criterion] === 0
   );
 
   return Object.fromEntries(
     CRITERION_IDS.map((criterion) => {
       const active = activeCriteria.includes(criterion);
-      const weight = requestedWeight(criterion, preferences);
+      const requestedWeight = preferences.weights[criterion];
       const effectiveWeight = active
         ? allActiveWeightsAreZero
           ? 1
-          : weight
+          : requestedWeight
         : 0;
 
       if (!active) {
@@ -168,7 +146,7 @@ function buildBreakdown(
             active: false,
             rawValue: null,
             score: null,
-            requestedWeight: weight,
+            requestedWeight,
             effectiveWeight: 0,
             weightedScore: 0,
           },
@@ -189,7 +167,7 @@ function buildBreakdown(
           active: true,
           rawValue,
           score,
-          requestedWeight: weight,
+          requestedWeight,
           effectiveWeight,
           weightedScore: score * effectiveWeight,
         },
@@ -212,7 +190,6 @@ export function rankPolicies(
       (sum, criterion) => sum + breakdown[criterion].effectiveWeight,
       0
     );
-
     if (denominator === 0) {
       throw new Error("Ranking requires at least one active criterion.");
     }

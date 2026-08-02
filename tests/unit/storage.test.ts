@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SAMPLE_POLICIES } from "../../fixtures";
+import { CURRENT_POLICY_SAMPLES } from "../../fixtures";
 import {
   createMemoryStorage,
   deleteUserState,
@@ -15,7 +15,7 @@ const state: UserState = {
   sessionId: "c91e8654-2737-4ec1-a4e7-0294df927d84",
   currentStep: "priorities",
   comparisonAcknowledged: false,
-  importedPolicy: SAMPLE_POLICIES[0],
+  importedPolicy: CURRENT_POLICY_SAMPLES[0].policy,
   priorities: null,
   selectedPolicyIds: [],
   updatedAt: "2026-08-01T12:00:00.000Z",

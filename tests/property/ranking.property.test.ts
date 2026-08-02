@@ -1,19 +1,15 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { SAMPLE_POLICIES } from "../../fixtures";
+import { COMPARISON_OFFERS } from "../../fixtures";
 import { rankPolicies } from "../../lib/ranking";
 import type { Policy, RankingPreferences } from "../../lib/schema";
 
 const zeroPreferences: RankingPreferences = {
   mustHaveCoverages: [],
-  preferredServiceModel: null,
-  preferredRepairModel: null,
   weights: {
     annualPremium: 0,
     deductible: 0,
     mustHaveMatch: 0,
-    serviceModelMatch: 0,
-    repairModelMatch: 0,
   },
 };
 
@@ -34,16 +30,16 @@ describe("ranking properties", () => {
         weightArbitrary,
         (values, premiumWeight, deductibleWeight) => {
           const candidates: Policy[] = values.map((value, index) => ({
-            ...SAMPLE_POLICIES[index % SAMPLE_POLICIES.length],
+            ...COMPARISON_OFFERS[index % COMPARISON_OFFERS.length],
             id: "property-policy-" + index,
             ...value,
           }));
           const preferences: RankingPreferences = {
             ...zeroPreferences,
             weights: {
-              ...zeroPreferences.weights,
               annualPremium: premiumWeight,
               deductible: deductibleWeight,
+              mustHaveMatch: 0,
             },
           };
           const ranked = rankPolicies(candidates, preferences);
@@ -65,12 +61,12 @@ describe("ranking properties", () => {
   it("is deterministic regardless of candidate input order", () => {
     fc.assert(
       fc.property(
-        fc.shuffledSubarray(SAMPLE_POLICIES, {
-          minLength: SAMPLE_POLICIES.length,
-          maxLength: SAMPLE_POLICIES.length,
+        fc.shuffledSubarray(COMPARISON_OFFERS, {
+          minLength: COMPARISON_OFFERS.length,
+          maxLength: COMPARISON_OFFERS.length,
         }),
         (permutation) => {
-          const expected = rankPolicies(SAMPLE_POLICIES, zeroPreferences).map(
+          const expected = rankPolicies(COMPARISON_OFFERS, zeroPreferences).map(
             (entry) => entry.policy.id
           );
           const actual = rankPolicies(permutation, zeroPreferences).map(
@@ -82,13 +78,15 @@ describe("ranking properties", () => {
     );
   });
 
-  it("never lets extras or exclusions alter totals", () => {
+  it("never lets display-only fields alter totals", () => {
     fc.assert(
       fc.property(fc.string(), fc.string(), (extra, exclusion) => {
-        const original = SAMPLE_POLICIES[0];
+        const original = COMPARISON_OFFERS[0];
         const changed: Policy = {
           ...original,
           id: "unscored-fields",
+          serviceModel: "digital",
+          repairModel: "network-only",
           extraCoverages: [extra || "sample extra"],
           exclusions: [exclusion || "sample exclusion"],
         };

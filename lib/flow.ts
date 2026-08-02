@@ -2,11 +2,14 @@ import type { UserState } from "./schema";
 
 export type AppRoute =
   | "/"
-  | "/import"
-  | "/extracted"
+  | "/start"
+  | "/policy"
+  | "/extraction"
+  | "/clarify"
   | "/priorities"
-  | "/offers"
+  | "/acknowledge"
   | "/compare"
+  | `/offer/${string}`
   | "/blueprint"
   | "/switching"
   | "/renewal"
@@ -17,7 +20,7 @@ export interface FlowDecision {
   redirectTo: AppRoute | null;
   reason:
     | "allowed"
-    | "needs-import"
+    | "needs-policy"
     | "needs-priorities"
     | "needs-offers"
     | "needs-comparison-acknowledgement";
@@ -31,15 +34,19 @@ export function evaluateFlowAccess(
   route: AppRoute,
   state: UserState | null
 ): FlowDecision {
-  if (route === "/" || route === "/import") {
+  if (route === "/" || route === "/start" || route === "/policy") {
     return { allowed: true, redirectTo: null, reason: "allowed" };
   }
 
   if (state === null || state.importedPolicy === null) {
-    return { allowed: false, redirectTo: "/import", reason: "needs-import" };
+    return { allowed: false, redirectTo: "/policy", reason: "needs-policy" };
   }
 
-  if (route === "/extracted" || route === "/priorities") {
+  if (
+    route === "/extraction" ||
+    route === "/clarify" ||
+    route === "/priorities"
+  ) {
     return { allowed: true, redirectTo: null, reason: "allowed" };
   }
 
@@ -51,18 +58,25 @@ export function evaluateFlowAccess(
     };
   }
 
-  if (route === "/offers") {
+  if (route === "/acknowledge") {
     return { allowed: true, redirectTo: null, reason: "allowed" };
   }
 
   if (!hasOffers(state)) {
-    return { allowed: false, redirectTo: "/offers", reason: "needs-offers" };
-  }
-
-  if (route === "/compare" && !state.comparisonAcknowledged) {
     return {
       allowed: false,
-      redirectTo: "/offers",
+      redirectTo: "/acknowledge",
+      reason: "needs-offers",
+    };
+  }
+
+  if (
+    (route === "/compare" || route.startsWith("/offer/")) &&
+    !state.comparisonAcknowledged
+  ) {
+    return {
+      allowed: false,
+      redirectTo: "/acknowledge",
       reason: "needs-comparison-acknowledgement",
     };
   }

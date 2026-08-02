@@ -10,7 +10,8 @@ describe("fixture manifest", () => {
     expect(buildFixtureManifest()).toEqual(buildFixtureManifest());
     expect(verifyFixtureManifest()).toBe(true);
     expect(FIXTURE_MANIFEST.carrierCount).toBe(8);
-    expect(FIXTURE_MANIFEST.policyCount).toBe(5);
+    expect(FIXTURE_MANIFEST.currentPolicySampleCount).toBe(5);
+    expect(FIXTURE_MANIFEST.comparisonOfferCount).toBe(8);
     expect(FIXTURE_MANIFEST.combinedHash).toMatch(/^[0-9a-f]{8}$/);
   });
 

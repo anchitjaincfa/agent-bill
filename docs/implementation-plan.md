@@ -1,170 +1,160 @@
 # Accepted implementation plan
 
-This document records the four-round planning debate and the final implementation sequence. The product is an unmistakably fictional, educational auto-policy comparison called Agent Bill.
+This records the four-round planning debate and implementation sequence for Agent Bill, an unmistakably fictional educational auto-policy comparison.
 
 ## Round 1 - scope, trust, and prohibited capabilities
 
-The debate tested whether a broad feature list would accidentally imply a real insurance transaction or introduce unnecessary data handling.
+The debate tested whether broad scope could imply a real insurance transaction or create unnecessary data handling.
 
-Accepted decision:
+Accepted:
 
-- Use deterministic fictional samples only.
-- Do not add real uploads, personal information, OCR, language-model processing, payments, outbound messages, carrier calls, or real brands.
-- Make fictional status persistent and unmistakable.
-- Keep extra coverage and exclusion facts visible but outside the score.
-- Design every screen so a user cannot reasonably mistake the experience for a live insurance service.
+- deterministic fictional samples only;
+- no real uploads, personal information, OCR, language-model processing, payments, outbound messages, carrier calls, or real brands;
+- no path that contacts another party;
+- persistent fictional framing;
+- display extra coverage and exclusion facts without scoring them.
 
-Rejected expansion: account creation, identity capture, real declarations-page processing, live pricing, sales handoff, affiliate links, or a path that contacts another party.
+Rejected: accounts, identity capture, declarations-page processing, live pricing, sales handoff, or affiliate behavior.
 
 ## Round 2 - architecture, privacy, and state ownership
 
 The debate compared server persistence with a browser-owned demonstration.
 
-Accepted decision:
+Accepted:
 
-- Browser sessionStorage is the primary state store, with an in-memory fallback.
-- Import, export, and delete remain client-side. File import uses FileReader; export uses a client-generated download.
-- Use no cookies and no API routes.
-- Make no outbound application calls.
-- Treat FlowGuard as pedagogical sequencing, not security.
-- Validate every stored/imported boundary with strict, versioned Zod v4 schemas.
-- Use deterministic fixture manifests to expose silent data drift.
+- sessionStorage as primary state with in-memory fallback;
+- client FileReader import, client export, and client delete;
+- no cookies and no API routes;
+- no outbound application calls;
+- FlowGuard is pedagogical, not security;
+- strict versioned Zod v4 boundaries;
+- deterministic fixture manifest and hashes.
 
-Rejected expansion: database, object storage, authentication, server upload, background job, analytics SDK, or proxy endpoint.
+Rejected: database, object storage, authentication, server upload, background job, analytics SDK, and proxy endpoint.
 
-## Round 3 - experience sequence and disclosure design
+## Round 3 - sequence and disclosure design
 
-The debate focused on a short flow that teaches comparison without consent theater or repetitive warnings.
+The debate focused on a short flow with sufficient disclosure and no consent theater.
 
-Accepted decision:
+Accepted:
 
-- Entry begins with "What this is" and has no checkbox.
-- There is exactly one compare acknowledgement.
-- Priorities appear after extracted sample facts and before offers.
-- Priorities have no defaults and use ordinal 0, 1, and 3.
-- Use exactly four in-flow disclosure channels: entry panel, persistent header, comparison acknowledgement, and print card badge.
-- The print watermark is implemented as card-badge media rendering.
-- Do not build an operations dashboard.
-- Keep the blueprint footer-only and show explicit "none selected" and "not built" tokens.
-- Renewal content is timing-only.
-- Switching content is generic.
-- Compare no more than five policies at once.
-- Show transparent criterion breakdowns and explain tie resolution.
+- entry is "What this is" with no checkbox;
+- one compare acknowledgement only;
+- priorities follow extraction and clarification, before comparison;
+- no priority defaults; ordinal values are 0, 1, and 3;
+- exactly four in-flow disclosure channels:
+  1. ribbon;
+  2. offer-card badge;
+  3. compare acknowledgement;
+  4. score explainer;
+- print watermark is channel 2 rendered through print media, not a fifth channel;
+- no operations dashboard;
+- blueprint stays footer-only with explicit "none selected" and "not built" tokens;
+- renewal is timing-only and switching stays generic;
+- model five fictional current auto-policy personas separately from eight fictional comparison offers;
+- rank all eight offers;
+- expose transparent score breakdowns and tie rules.
 
-Rejected expansion: hidden defaults, repeated modal acknowledgements, personalized switching instructions, implied policy advice, or administrative telemetry UI.
+Rejected: hidden defaults, repeated modal acknowledgements, personalized switching instructions, implied advice, and telemetry UI.
 
-## Round 4 - delivery, security posture, validation, and release gates
+## Round 4 - delivery, security, validation, and release gates
 
-The debate separated the core testable experience from later context while keeping deployment reversible.
+The debate separated core comparison from later context while keeping deployment reversible.
 
-Accepted decision:
+Accepted:
 
-- No analytics, external fonts, or network dependencies at runtime.
-- A system font stack is acceptable.
-- Use CSP nonce middleware.
-- Version 0.1 contains the core comparison routes: entry, import, extracted facts, priorities, offers, and compare.
-- Version 0.2 contains context routes: blueprint, switching, renewal, and manage.
-- Moderated-test targets are:
+- no analytics, external fonts, or runtime network dependency;
+- system font stack is acceptable;
+- CSP nonce middleware;
+- version 0.1 core routes are /, /start, /policy, /extraction, /clarify, /priorities, /acknowledge, /compare, and /offer/[id];
+- version 0.2 context routes are /blueprint, /switching, /renewal, and /manage;
+- moderated targets:
   - at least 80% recognize the experience as fictional;
-  - at least 80% can explain why a ranking changed;
+  - at least 80% explain why a ranking changed;
   - at least 70% change a priority;
   - at least 90% finish in under four minutes;
-  - zero participants believe they can complete a real insurance transaction.
-- Do not enable public sharing before every target passes.
-- Work remote-only through GitHub branches, APIs, and Actions.
-- Keep pull requests small, tag approved milestones, and use revert-only rollback.
-- Claude reviews every milestone and returns STOP or CONTINUE with evidence.
+  - zero believe they can complete a real insurance transaction;
+- no public sharing before every target passes;
+- remote-only delivery via GitHub branches, APIs, and Actions;
+- small pull requests, milestone tags, and revert-only rollback;
+- fresh Claude review at every milestone with STOP or CONTINUE and evidence.
 
 ## Architecture
 
-The application is a static-first Next.js TypeScript experience:
+1. Strict schemas validate carriers, current-policy personas, offers, state, and imports.
+2. Deterministic fixtures provide eight fictional carriers, five current-policy personas, and eight offers.
+3. Pure functions rank all eight offers on exactly premium, aggregate deductible, and must-have match.
+4. Browser storage owns state and supports import, export, and delete.
+5. FlowGuard teaches the final route sequence.
+6. Presentation renders four disclosure channels, with offer badge reused for print.
+7. Tests cover schemas, ranking, flow, storage, formatting, fixtures, and invariants.
+8. CSP and local assets prevent unintended network surfaces.
 
-1. Strict domain schemas validate fixtures, session state, and imports.
-2. Deterministic fixtures provide eight fictional carriers and five sample policies.
-3. Pure ranking functions produce criterion breakdowns and stable ordering.
-4. A browser storage adapter owns session state and provides import, export, and delete.
-5. A pedagogical flow guard enforces the teaching sequence.
-6. Presentation routes render the four disclosure channels and print behavior.
-7. Tests cover schemas, ranking examples, flow, storage, formatting, fixtures, and properties.
-8. Security headers and a nonce-based CSP remove unintended network surfaces.
+No application data store is required.
 
-No runtime component needs a server-side application data store.
-
-## Delivery milestones
+## Milestones
 
 ### M0 - repository foundation
 
-Deliver the private repository, TypeScript/Next.js configuration, formatting, tests, GitHub Actions, dependency policy, and security baseline. Review evidence includes the repository tree, dependency list, workflow definition, and build output.
+Private repository, Next.js/TypeScript configuration, formatting, tests, Actions, dependency policy, and security baseline.
 
 ### M1 - domain and deterministic ranking
 
-Deliver strict schemas, browser-state utilities, flow utilities, five policy fixtures, eight carrier fixtures, fixture hashing, normative ranking math, unit tests, property tests, and data/ranking documentation.
+Strict schemas; state, flow, format, constants, and hash utilities; eight carriers; five current-policy personas; eight offers; fixture manifest; normative ranking; unit/property tests; data/ranking documentation.
 
 Exit checks:
 
 - strict schemas reject unknown fields;
-- carrier fixtures are explicitly fictional;
-- all weights are 0, 1, or 3;
-- inactive criteria cannot affect totals;
-- all-active-zero uses equal weights;
-- lower-is-better normalization handles zero variance;
-- totals remain full precision;
+- fixtures are explicitly fictional and have exact counts;
+- weights are only 0, 1, or 3;
+- exactly three dimensions are scored;
+- empty must-haves are inactive;
+- all-active-zero uses equal active weights;
+- min-max lower-is-better returns 100 at zero variance;
+- totals retain full precision;
 - ties resolve by premium then id;
-- extras and exclusions are unscored;
-- manifest changes are detectable.
+- display-context fields cannot change totals;
+- manifest drift is detectable.
 
-### M2 - version 0.1 core experience
+### M2 - v0.1 core experience
 
-Deliver entry, client sample import, extracted facts, priority editing, offers, comparison acknowledgement, comparison table/cards, explanation breakdown, responsive layout, keyboard support, and print card badges.
+Deliver final core routes, sample selector, extraction and clarification, priority editing, single acknowledgement, eight-offer comparison, offer details, score explainer, responsive/keyboard behavior, and print rendering.
 
-Exit checks include end-to-end completion, disclosure count, no-default verification, responsive snapshots, keyboard navigation, and print output.
+### M3 - v0.2 context and management
 
-### M3 - version 0.2 context and management
-
-Deliver footer-only blueprint, generic switching context, renewal timing, local session management, client export, client import, and delete.
-
-Exit checks include explicit empty/not-built tokens, no personalized instructions, no new network requests, and round-trip state portability.
+Deliver footer-only blueprint, generic switching, renewal timing, session manage, client export/import, and delete.
 
 ### M4 - hardening and moderated validation
 
-Run unit, property, integration, end-to-end, accessibility, security-header, no-network, and print checks. Conduct moderated tests against the Round 4 thresholds. Keep public sharing disabled until all thresholds pass.
+Run unit, property, integration, end-to-end, accessibility, security-header, no-network, and print checks. Conduct moderated tests. Keep public sharing disabled until all Round 4 targets pass.
 
 ### M5 - controlled release
 
-Tag the accepted commit, deploy an immutable preview, archive build and review evidence, and record a revert commit target. Any material change restarts the relevant review gate.
+Tag the accepted commit, deploy an immutable preview, archive evidence, and record the revert target.
 
 ## Claude milestone protocol
 
-Every milestone receives a fresh stateless Claude Opus review. The review prompt includes the accepted plan, exact compare diff, test evidence, security constraints, and known limitations.
+Every milestone gets a fresh stateless Claude Opus review with the accepted plan, exact compare diff, test evidence, constraints, and limitations.
 
-Claude must return:
+The response must include verdict STOP or CONTINUE, material findings with path/evidence, requirement coverage, test gaps, privacy/trust assessment, and smallest corrective action.
 
-- verdict: STOP or CONTINUE;
-- material findings with path and evidence;
-- requirement coverage;
-- test gaps;
-- privacy and trust assessment;
-- smallest corrective action.
+STOP blocks progress. Fix material findings on the narrow branch, rerun checks, then request a fresh review. CONTINUE is recorded with the reviewed SHA. Review does not replace executable tests.
 
-STOP blocks merge or the next milestone. Material findings are fixed on the same narrow branch, tests are rerun, and a fresh review is required. CONTINUE is recorded in the pull request with the reviewed commit SHA. A review never substitutes for executable checks.
+## Branch, pull request, and rollback
 
-## Branch, pull request, and rollback policy
+Start from current main, change only owned paths, and create blobs, trees, commits, and refs through GitHub APIs. Use Actions for executable verification. Open focused draft pull requests. Merge only after CI and Claude CONTINUE.
 
-Start each milestone branch from the current main SHA. Change only milestone-owned paths. Create Git blobs, trees, commits, and refs through GitHub APIs; use Actions for executable verification. Open a focused draft pull request with requirements and evidence. Merge only after CI and Claude CONTINUE.
-
-Tag approved milestone commits. Rollback is a new revert commit through a reviewed pull request; do not rewrite shared history. Keep earlier deployment artifacts available for restoration.
+Tag approved milestones. Rollback uses a new reviewed revert commit; never rewrite shared history.
 
 ## Test matrix
 
-- Unit: schemas, formulas, formatting, state storage, flow decisions, manifest.
-- Property: bounded finite scores, candidate conservation, input-order determinism, unscored-field invariance.
-- Integration: state import/export and ranking presentation.
-- End-to-end: complete v0.1 and v0.2 flows, single acknowledgement, priority changes, delete.
-- Accessibility: semantic headings, labels, focus order, contrast, reduced motion, print text.
-- Security: CSP nonce, no cookies, no API routes, no outbound calls, no external font or analytics request.
-- Visual: mobile, tablet, desktop, long text, empty states, print.
+- Unit: strict schemas, formulas, state, flow, format, and manifest.
+- Property: bounded finite scores, candidate conservation, input-order determinism, display-field invariance.
+- Integration: current-policy selection, state import/export, all-eight offer ranking.
+- End-to-end: v0.1/v0.2 flow, single acknowledgement, priority change, delete.
+- Accessibility: headings, labels, focus, contrast, reduced motion, print text.
+- Security: CSP nonce, no cookies/API routes/outbound calls/external fonts/analytics.
+- Visual: mobile, tablet, desktop, long text, empty state, print.
 - Moderated: fictional recognition, ranking comprehension, priority change, completion time, transaction misconception.
 
-## Deferred only by version, not forgotten
-
-Version 0.2 deliberately follows the core route but remains in the accepted scope. Real-world integrations remain prohibited rather than deferred. Any proposed feature involving external data, identity, communication, or live insurance operations requires a new safety and architecture debate before implementation.
+Real-world integrations are prohibited, not deferred. Any proposal involving external data, identity, communication, or live insurance operations requires a new safety and architecture debate.

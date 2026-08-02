@@ -2,102 +2,81 @@
 
 Status: normative for sample-auto-v1.
 
-The ranking is deterministic, local-only, and explanatory. It compares fictional sample policies; it does not predict suitability and does not score carrier identity, extra coverages, or exclusions.
+The ranking is deterministic, local-only, and explanatory. It ranks eight fictional comparison offers against user-selected priorities. It does not predict suitability.
 
 ## Inputs
 
-Each candidate policy contributes:
+Each offer contributes annual premium and aggregate deductible in integer cents plus a complete boolean coverage map. Service model, repair model, extra coverages, exclusions, carrier identity, and presentation order are display context only.
 
-- annual premium in integer cents;
-- deductible in integer cents;
-- a complete boolean coverage map;
-- a service model;
-- a repair model.
+The user contributes zero or more must-have coverages and one ordinal priority weight for each of the three scored criteria: annual premium, aggregate deductible, and must-have coverage match.
 
-The user state contributes:
-
-- zero or more must-have coverages;
-- an optional preferred service model;
-- an optional preferred repair model;
-- one priority weight per criterion.
-
-Priority weights are ordinal values only:
+Weights are exactly 0, 1, or 3:
 
 - 0: not important;
 - 1: important;
 - 3: very important.
 
-These values express ordering, not cardinal claims. A weight of 3 means the dimension receives three times the contribution of a weight of 1 in this educational model.
+These are ordinal choices used directly by the educational calculation. They are not statistical estimates.
 
 ## Active criteria
 
-The criteria are annualPremium, deductible, mustHaveMatch, serviceModelMatch, and repairModelMatch.
+Annual premium and aggregate deductible are always active. Must-have match is active only when at least one must-have coverage is selected.
 
-Annual premium and deductible are always active. Must-have match is active only when at least one must-have coverage is selected. Service-model match and repair-model match are active only when the corresponding preference is selected.
-
-An inactive criterion has a null raw value, null score, effective weight 0, and weighted score 0. In particular, an empty must-have list is not treated as a perfect match.
+An inactive criterion has a null raw value, null score, effective weight 0, and weighted score 0. An empty must-have list is never treated as a perfect match.
 
 ## Effective weights
 
-Let A be the active criteria and requestedWeight(c) be one of 0, 1, or 3.
+Let A be the active criteria. If every requested weight in A is zero, every active criterion receives an effective weight of 1. Otherwise each active criterion keeps its requested 0, 1, or 3 weight. Inactive criteria always receive 0.
 
-If every requested weight in A is zero, each active criterion receives an effective weight of 1. Otherwise each active criterion keeps its requested weight. Inactive criteria always receive an effective weight of 0.
-
-This fallback guarantees a defined comparison without silently preselecting user priorities.
+This gives a defined comparison without silently selecting priorities.
 
 ## Criterion scores
 
-All active criterion scores are on a 0-100 scale.
+All active criterion scores use a 0-100 scale.
 
-### Lower-is-better dimensions
-
-Annual premium and deductible use candidate-set min-max normalization:
+Annual premium and aggregate deductible use candidate-set lower-is-better min-max normalization:
 
 score(value) = 100 * (max - value) / (max - min)
 
-The min and max come from the exact candidate set being ranked. If max equals min, every candidate receives 100 for that dimension. This zero-variance rule says the dimension does not distinguish candidates; it avoids division by zero.
+The min and max come from the exact offer set being ranked. When max equals min, every offer receives 100 for that dimension.
 
-### Must-have match
+Must-have coverage match is:
 
-match = 100 * number of selected must-haves present / number of selected must-haves
+match = 100 * selected must-haves present / selected must-haves
 
-This is a percentage over selected items only. Extra included coverages do not increase the score.
-
-### Categorical matches
-
-Service-model and repair-model scores are 100 for an exact match and 0 otherwise.
+Extra included coverages do not increase the match.
 
 ## Total
 
-For each policy:
+For each offer:
 
 total = sum(score(c) * effectiveWeight(c)) / sum(effectiveWeight(c))
 
-The implementation retains JavaScript number precision throughout ranking. Rounding is display-only. The breakdown exposes raw value, criterion score, requested weight, effective weight, and weighted score so the result can be explained without reverse engineering.
+JavaScript number precision is retained throughout ranking. Rounding occurs only in presentation. Each breakdown exposes raw value, score, requested weight, effective weight, and weighted score.
 
 ## Ordering and ties
 
-Policies are sorted by:
+Offers sort by:
 
 1. total descending;
 2. annual premium ascending;
-3. policy id in locale string order.
+3. policy id ascending.
 
-Rank numbers are assigned after sorting. This produces a stable result independent of the input order.
+Rank numbers are assigned after sorting. This makes ties stable and output independent of input order.
 
 ## Deliberately unscored
 
-Carrier name, carrier summary, extra coverages, exclusions, and presentation order are never used in the total. Extras and exclusions remain visible comparison context. A future scoring dimension requires a versioned specification, fixture revision, unit tests, property tests, and a fresh milestone review.
+Service model, repair model, carrier name, carrier summary, extra coverages, exclusions, and presentation order never affect totals. Those facts remain visible comparison context. Any future scored dimension requires a versioned specification, fixture revision, tests, and a new review gate.
 
-## Numeric examples
+## Example
 
-For premiums 100, 200, and 300, lower-is-better scores are 100, 50, and 0. For three selected must-haves where a policy includes two, must-have match is 66.66666666666667. A display may show 66.7%, but the total uses the full value.
+For premiums 100, 200, and 300, scores are 100, 50, and 0. A policy matching two of three must-haves receives 66.66666666666667. A display may show 66.7%, but the total uses full precision.
 
 ## Invariants
 
-- An empty candidate list returns an empty ranking.
-- A non-empty candidate list has at least annual premium and deductible active.
+- An empty offer list returns an empty ranking.
+- A non-empty list always has premium and deductible active.
 - Every total is finite and between 0 and 100.
 - Every candidate appears exactly once.
-- Input order does not alter final order.
-- Changing only extras or exclusions does not alter totals.
+- Input order cannot alter final order.
+- Changing only display-context fields cannot alter totals.

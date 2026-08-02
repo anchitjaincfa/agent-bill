@@ -1,84 +1,53 @@
 # Data model
 
-The model is a strict, versioned boundary for fictional auto-insurance samples and browser-owned user state. Runtime parsing uses Zod v4. Every object schema is strict, so unknown fields fail validation instead of being silently retained.
+The model is a strict, versioned boundary for fictional auto-insurance samples and browser-owned user state. Runtime parsing uses Zod v4. All object schemas are strict, so unknown fields fail validation.
 
 ## Carrier
 
-A carrier contains:
+A carrier has a stable kebab-case id, a display name matching "Fictional ... - Sample", a short summary, one or more service models, and sampleOnly set to true.
 
-- id: stable lowercase kebab-case identifier;
-- displayName: must match "Fictional ... - Sample";
-- summary: short sample description;
-- serviceModels: one or more supported service modes;
-- sampleOnly: literal true.
+There are exactly eight deterministic carrier fixtures. Every name is unmistakably fictional.
 
-There are eight deterministic carrier fixtures. The naming rule makes accidental presentation as a real company materially harder.
+## Policy and offer
 
-## Policy
+A policy has ids, a display name, annual premium and aggregate deductible in nonnegative integer cents, a complete eight-key coverage map, service and repair context, bounded extra-coverage and exclusion arrays, and sampleOnly set to true.
 
-A policy contains:
+The coverage keys are bodily injury, property damage, collision, comprehensive, uninsured motorist, roadside, rental reimbursement, and gap.
 
-- id and carrierId;
-- displayName;
-- annualPremiumCents and deductibleCents as finite, nonnegative integers;
-- a complete boolean map for eight coverage keys;
-- serviceModel: digital, hybrid, or local-agent;
-- repairModel: any-shop or network-only;
-- extraCoverages and exclusions as bounded display-only string arrays;
-- sampleOnly: literal true.
+The comparison set has exactly eight offer fixtures, one per fictional carrier. All eight are ranked. Service, repair, extras, and exclusions are retained for display but are not ranking inputs.
 
-Money is stored in cents to avoid ambiguous decimal input. The schema describes sample comparison facts only; it has no personal identity, payment, contact, telemetry, or external-system fields.
+## Current-policy samples
 
-The eight coverage keys are bodily injury, property damage, collision, comprehensive, uninsured motorist, roadside, rental reimbursement, and gap.
+CurrentPolicySample is separate from a comparison offer. It wraps one sample policy with a stable id, persona label, scenario explanation, and sampleOnly set to true.
+
+There are exactly five auto-policy personas:
+
+- urban renter with lower limits;
+- household with a higher deductible;
+- two vehicles with a younger driver, without personal details;
+- legacy minimum-limits policy;
+- bundled household with a designed near-tie.
+
+They are scenario selectors, not user uploads or real customer records.
 
 ## Ranking preferences
 
-Preferences contain:
-
-- mustHaveCoverages: a unique array, which may be empty;
-- preferredServiceModel: selected value or null;
-- preferredRepairModel: selected value or null;
-- weights for annual premium, deductible, must-have match, service-model match, and repair-model match.
-
-Every weight is exactly 0, 1, or 3. Null and empty values preserve an explicit "none selected" state; the model supplies no preference defaults.
+Preferences contain a unique must-have coverage array and exactly three weights: annual premium, aggregate deductible, and must-have match. Every weight is 0, 1, or 3. An empty array preserves "none selected"; there are no defaults.
 
 ## User state
 
-UserState is schema version 1 and contains:
+UserState schema version 1 contains a UUID session id, current educational step, one comparison acknowledgement, one selected current sample policy or null, priorities or null, up to eight offer ids, and an offset-aware timestamp.
 
-- a UUID session id;
-- the current educational flow step;
-- one comparisonAcknowledged boolean;
-- an imported sample policy or null;
-- ranking priorities or null;
-- up to five selected policy ids;
-- an offset-aware updatedAt timestamp.
+The browser session owns this state. Persistence uses sessionStorage with an in-memory fallback. Client import/export uses a strict versioned envelope. The intended UI uses FileReader and a client-generated download. There is no cookie, server upload, or API route.
 
-The state is owned by the browser session. It is persisted in sessionStorage with an in-memory fallback when storage is unavailable. Import and export use a strict versioned envelope named "agent-bill-sample-session". The intended UI path uses client FileReader and client download APIs; no server upload is required.
+FlowGuard uses this state to teach the route sequence. It is not an authorization boundary.
 
-The flow guard uses state to teach the intended sequence. It is not an authorization boundary. There are no protected server resources behind it.
+## Fixture manifest
 
-## Fixture inventory
+The sample-auto-v1 manifest records carrier count, current-policy sample count, comparison-offer count, separate hashes, a combined hash, and an algorithm id.
 
-The sample-auto-v1 fixture set contains eight carriers and five auto-oriented policies. Five carriers have policy examples; the remaining three reserve deterministic, clearly fictional context for later scenarios.
+Objects are canonicalized with recursively sorted object keys while array order is preserved, then hashed with 32-bit FNV-1a over UTF-8 bytes. This is a deterministic change detector, not a security primitive. Tests confirm determinism and detect pinned-manifest mismatches.
 
-Policy fixtures intentionally vary premium, deductible, coverage booleans, service model, repair model, extras, and exclusions. No fixture uses a real carrier brand.
+## Versioning
 
-## Manifest and hashes
-
-The fixture manifest records:
-
-- fixture-set version;
-- carrier and policy counts;
-- a carrier hash;
-- a policy hash;
-- a combined hash;
-- the algorithm identifier.
-
-Objects are serialized with recursively sorted object keys while preserving array order, then hashed with 32-bit FNV-1a over UTF-8 bytes. This hash is a deterministic change detector, not a security primitive.
-
-A release or test can pin the exported manifest. Any intended fixture edit should change the fixture-set version or update the reviewed pin. Unintended changes fail verification. Tests also confirm manifest determinism and mismatch detection.
-
-## Versioning rules
-
-A schema-breaking field change increments UserState.schemaVersion and the export-envelope version. A scoring-semantic change updates docs/ranking.md and should use a new fixture-set version. Migrations must parse old input explicitly; permissive unknown-field behavior is not an acceptable migration strategy.
+Breaking session changes increment both the state schema and export-envelope version. Ranking-semantic changes update docs/ranking.md and require a fixture-set revision. Old input must be migrated explicitly; permissive unknown-field handling is not a migration.

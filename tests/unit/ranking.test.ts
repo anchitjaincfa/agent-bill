@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SAMPLE_POLICIES } from "../../fixtures";
+import { COMPARISON_OFFERS } from "../../fixtures";
 import type { Policy, RankingPreferences } from "../../lib/schema";
 import {
   coverageMatchPercentage,
@@ -9,18 +9,18 @@ import {
 
 const zeroPreferences: RankingPreferences = {
   mustHaveCoverages: [],
-  preferredServiceModel: null,
-  preferredRepairModel: null,
   weights: {
     annualPremium: 0,
     deductible: 0,
     mustHaveMatch: 0,
-    serviceModelMatch: 0,
-    repairModelMatch: 0,
   },
 };
 
 describe("ranking", () => {
+  it("ranks all eight comparison offers", () => {
+    expect(rankPolicies(COMPARISON_OFFERS, zeroPreferences)).toHaveLength(8);
+  });
+
   it("normalizes lower values to a 0-100 range", () => {
     expect(normalizeLowerIsBetter(100, [100, 200, 300])).toBe(100);
     expect(normalizeLowerIsBetter(200, [100, 200, 300])).toBe(50);
@@ -32,21 +32,21 @@ describe("ranking", () => {
   });
 
   it("makes must-have matching inactive when nothing is selected", () => {
-    const [result] = rankPolicies([SAMPLE_POLICIES[0]], zeroPreferences);
+    const [result] = rankPolicies([COMPARISON_OFFERS[0]], zeroPreferences);
     expect(result.breakdown.mustHaveMatch.active).toBe(false);
     expect(result.breakdown.mustHaveMatch.score).toBeNull();
     expect(result.breakdown.mustHaveMatch.effectiveWeight).toBe(0);
   });
 
   it("uses equal weights when every active requested weight is zero", () => {
-    const [result] = rankPolicies(SAMPLE_POLICIES, zeroPreferences);
+    const [result] = rankPolicies(COMPARISON_OFFERS, zeroPreferences);
     expect(result.breakdown.annualPremium.effectiveWeight).toBe(1);
     expect(result.breakdown.deductible.effectiveWeight).toBe(1);
     expect(result.breakdown.mustHaveMatch.effectiveWeight).toBe(0);
   });
 
   it("computes must-have match as a percentage of selected items", () => {
-    const value = coverageMatchPercentage(SAMPLE_POLICIES[0], [
+    const value = coverageMatchPercentage(COMPARISON_OFFERS[0], [
       "roadside",
       "rentalReimbursement",
     ]);
@@ -55,16 +55,14 @@ describe("ranking", () => {
 
   it("keeps full-precision totals and applies the documented weights", () => {
     const preferences: RankingPreferences = {
-      ...zeroPreferences,
       mustHaveCoverages: ["roadside", "rentalReimbursement", "gap"],
       weights: {
-        ...zeroPreferences.weights,
         annualPremium: 3,
         deductible: 1,
         mustHaveMatch: 3,
       },
     };
-    const ranked = rankPolicies(SAMPLE_POLICIES, preferences);
+    const ranked = rankPolicies(COMPARISON_OFFERS, preferences);
     const harbor = ranked.find((entry) => entry.policy.id === "harbor-balanced");
     expect(harbor).toBeDefined();
     expect(harbor?.totalScore).toBe(
@@ -76,7 +74,7 @@ describe("ranking", () => {
   });
 
   it("breaks exact score ties by premium and then id", () => {
-    const base = SAMPLE_POLICIES[0];
+    const base = COMPARISON_OFFERS[0];
     const candidates: Policy[] = [
       { ...base, id: "z-policy", annualPremiumCents: 100000 },
       { ...base, id: "b-policy", annualPremiumCents: 90000 },
@@ -84,7 +82,7 @@ describe("ranking", () => {
     ];
     const preferences: RankingPreferences = {
       ...zeroPreferences,
-      weights: { ...zeroPreferences.weights, deductible: 1 },
+      weights: { annualPremium: 0, deductible: 1, mustHaveMatch: 0 },
     };
 
     expect(rankPolicies(candidates, preferences).map((item) => item.policy.id)).toEqual([
@@ -94,11 +92,13 @@ describe("ranking", () => {
     ]);
   });
 
-  it("does not score extra coverages or exclusions", () => {
-    const base = SAMPLE_POLICIES[0];
+  it("does not score service, repair, extras, or exclusions", () => {
+    const base = COMPARISON_OFFERS[0];
     const changed: Policy = {
       ...base,
       id: "changed-details",
+      serviceModel: "digital",
+      repairModel: "network-only",
       extraCoverages: ["A completely different sample extra"],
       exclusions: ["A completely different sample exclusion"],
     };

@@ -70,18 +70,24 @@ export const PolicySchema = z
   })
   .strict();
 
+export const CurrentPolicySampleSchema = z
+  .object({
+    id: IdSchema,
+    personaLabel: z.string().min(1).max(100),
+    scenario: z.string().min(1).max(280),
+    policy: PolicySchema,
+    sampleOnly: z.literal(true),
+  })
+  .strict();
+
 export const RankingPreferencesSchema = z
   .object({
     mustHaveCoverages: UniqueCoverageListSchema,
-    preferredServiceModel: ServiceModelSchema.nullable(),
-    preferredRepairModel: RepairModelSchema.nullable(),
     weights: z
       .object({
         annualPremium: PreferenceWeightSchema,
         deductible: PreferenceWeightSchema,
         mustHaveMatch: PreferenceWeightSchema,
-        serviceModelMatch: PreferenceWeightSchema,
-        repairModelMatch: PreferenceWeightSchema,
       })
       .strict(),
   })
@@ -89,11 +95,14 @@ export const RankingPreferencesSchema = z
 
 export const FlowStepSchema = z.enum([
   "what-this-is",
-  "import",
-  "extracted",
+  "start",
+  "policy",
+  "extraction",
+  "clarify",
   "priorities",
-  "offers",
+  "acknowledge",
   "compare",
+  "offer",
   "blueprint",
 ]);
 
@@ -105,7 +114,7 @@ export const UserStateSchema = z
     comparisonAcknowledged: z.boolean(),
     importedPolicy: PolicySchema.nullable(),
     priorities: RankingPreferencesSchema.nullable(),
-    selectedPolicyIds: z.array(IdSchema).max(5),
+    selectedPolicyIds: z.array(IdSchema).max(8),
     updatedAt: z.string().datetime({ offset: true }),
   })
   .strict();
@@ -125,6 +134,7 @@ export type RepairModel = z.infer<typeof RepairModelSchema>;
 export type PreferenceWeight = z.infer<typeof PreferenceWeightSchema>;
 export type Carrier = z.infer<typeof CarrierSchema>;
 export type Policy = z.infer<typeof PolicySchema>;
+export type CurrentPolicySample = z.infer<typeof CurrentPolicySampleSchema>;
 export type RankingPreferences = z.infer<typeof RankingPreferencesSchema>;
 export type FlowStep = z.infer<typeof FlowStepSchema>;
 export type UserState = z.infer<typeof UserStateSchema>;

@@ -1,18 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { SAMPLE_POLICIES } from "../../fixtures";
+import {
+  COMPARISON_OFFERS,
+  CURRENT_POLICY_SAMPLES,
+} from "../../fixtures";
 import { evaluateFlowAccess } from "../../lib/flow";
 import type { RankingPreferences, UserState } from "../../lib/schema";
 
 const priorities: RankingPreferences = {
   mustHaveCoverages: [],
-  preferredServiceModel: null,
-  preferredRepairModel: null,
   weights: {
     annualPremium: 0,
     deductible: 0,
     mustHaveMatch: 0,
-    serviceModelMatch: 0,
-    repairModelMatch: 0,
   },
 };
 
@@ -20,7 +19,7 @@ function state(overrides: Partial<UserState> = {}): UserState {
   return {
     schemaVersion: 1,
     sessionId: "c91e8654-2737-4ec1-a4e7-0294df927d84",
-    currentStep: "import",
+    currentStep: "start",
     comparisonAcknowledged: false,
     importedPolicy: null,
     priorities: null,
@@ -31,32 +30,33 @@ function state(overrides: Partial<UserState> = {}): UserState {
 }
 
 describe("pedagogical flow guard", () => {
-  it("keeps the entry and import routes open", () => {
+  it("keeps entry, start, and policy routes open", () => {
     expect(evaluateFlowAccess("/", null).allowed).toBe(true);
-    expect(evaluateFlowAccess("/import", null).allowed).toBe(true);
+    expect(evaluateFlowAccess("/start", null).allowed).toBe(true);
+    expect(evaluateFlowAccess("/policy", null).allowed).toBe(true);
   });
 
-  it("orders extraction before priorities and priorities before offers", () => {
-    expect(evaluateFlowAccess("/priorities", state()).redirectTo).toBe("/import");
+  it("orders policy, extraction, clarification, and priorities", () => {
+    expect(evaluateFlowAccess("/priorities", state()).redirectTo).toBe("/policy");
     expect(
       evaluateFlowAccess(
-        "/offers",
-        state({ importedPolicy: SAMPLE_POLICIES[0] })
-      ).redirectTo
-    ).toBe("/priorities");
+        "/priorities",
+        state({ importedPolicy: CURRENT_POLICY_SAMPLES[0].policy })
+      ).allowed
+    ).toBe(true);
   });
 
-  it("uses the single comparison acknowledgement only for compare", () => {
+  it("uses the single acknowledgement before compare and offer details", () => {
     const ready = state({
-      importedPolicy: SAMPLE_POLICIES[0],
+      importedPolicy: CURRENT_POLICY_SAMPLES[0].policy,
       priorities,
-      selectedPolicyIds: ["harbor-balanced"],
+      selectedPolicyIds: COMPARISON_OFFERS.map((offer) => offer.id),
     });
     expect(evaluateFlowAccess("/compare", ready).reason).toBe(
       "needs-comparison-acknowledgement"
     );
     expect(
-      evaluateFlowAccess("/compare", {
+      evaluateFlowAccess("/offer/harbor-balanced", {
         ...ready,
         comparisonAcknowledged: true,
       }).allowed
