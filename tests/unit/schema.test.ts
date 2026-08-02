@@ -38,6 +38,16 @@ describe("strict domain schemas", () => {
     for (const sample of CURRENT_POLICY_SAMPLES) {
       expect(carrierIds.has(sample.policy.carrierId)).toBe(true);
       expect(Object.keys(sample.policy.coverageTerms)).toHaveLength(8);
+      for (const key of Object.keys(sample.policy.coverages) as Array<keyof typeof sample.policy.coverages>) {
+        expect(sample.policy.coverageTerms[key].present).toBe(
+          sample.policy.coverages[key]
+        );
+      }
+      if (sample.policy.coverages.collision) {
+        expect(sample.policy.coverageTerms.collision.deductibleCents).toBe(
+          sample.policy.deductibleCents
+        );
+      }
     }
     for (const offer of COMPARISON_OFFERS) {
       expect(Object.keys(offer.coverageTerms)).toHaveLength(8);

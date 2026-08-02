@@ -39,6 +39,17 @@ export const ComparisonOfferIdSchema = z.enum([
   "quarry-core",
 ]);
 
+export const CarrierIdSchema = z.enum([
+  "fictional-harbor-mutual",
+  "fictional-meadow-mutual",
+  "fictional-lantern-mutual",
+  "fictional-foxglove-mutual",
+  "fictional-kettle-mutual",
+  "fictional-pinecone-mutual",
+  "fictional-trellis-mutual",
+  "fictional-quarry-mutual",
+]);
+
 const IdSchema = z
   .string()
   .min(1)
@@ -65,7 +76,7 @@ const UniqueOfferIdListSchema = z
 
 export const CarrierSchema = z
   .object({
-    id: IdSchema,
+    id: CarrierIdSchema,
     displayName: z
       .string()
       .min(1)
@@ -141,7 +152,7 @@ function defaultCoverageTerms(
 const PolicyInputSchema = z
   .object({
     id: IdSchema,
-    carrierId: IdSchema,
+    carrierId: CarrierIdSchema,
     displayName: z.string().min(1).max(100).regex(/ Sample$/),
     annualPremiumCents: z.number().int().nonnegative().finite(),
     deductibleCents: z.number().int().nonnegative().finite(),
@@ -159,7 +170,7 @@ const PolicyInputSchema = z
       return;
     }
     for (const key of CoverageKeySchema.options) {
-      if (policy.coverageTerms[key].present !== policy.coverages[key]) {
+      if (policy.coverageTerms[key]?.present !== policy.coverages[key]) {
         ctx.addIssue({
           code: "custom",
           path: ["coverageTerms", key, "present"],
@@ -244,6 +255,7 @@ export type RepairModel = z.infer<typeof RepairModelSchema>;
 export type PreferenceWeight = z.infer<typeof PreferenceWeightSchema>;
 export type CurrentPolicySampleId = z.infer<typeof CurrentPolicySampleIdSchema>;
 export type ComparisonOfferId = z.infer<typeof ComparisonOfferIdSchema>;
+export type CarrierId = z.infer<typeof CarrierIdSchema>;
 export type Carrier = z.infer<typeof CarrierSchema>;
 export type Policy = z.infer<typeof PolicySchema>;
 export type CurrentPolicySample = z.infer<typeof CurrentPolicySampleSchema>;

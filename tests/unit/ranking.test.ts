@@ -130,6 +130,11 @@ describe("ranking", () => {
           ...offer.coverageTerms.bodilyInjury,
           limitCents: offer.coverageTerms.bodilyInjury.limitCents! + index + 1,
         },
+        collision: {
+          ...offer.coverageTerms.collision,
+          deductibleCents:
+            (offer.coverageTerms.collision.deductibleCents ?? 0) + index + 1,
+        },
       },
       extraCoverages: ["Changed sample extra " + index],
       exclusions: ["Changed sample exclusion " + index],
