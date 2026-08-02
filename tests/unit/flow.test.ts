@@ -22,9 +22,21 @@ function state(overrides: Partial<UserState> = {}): UserState {
 }
 
 describe("pedagogical flow guard", () => {
-  it("keeps entry, sample selection, blueprint, and manage open", () => {
-    for (const route of ["/", "/start", "/policy", "/blueprint", "/manage"] as const) {
-      expect(evaluateFlowAccess(route, null).allowed).toBe(true);
+  it("keeps entry, sample selection, context, and manage routes open", () => {
+    for (const route of [
+      "/",
+      "/start",
+      "/policy",
+      "/blueprint",
+      "/switching",
+      "/renewal",
+      "/manage",
+    ] as const) {
+      expect(evaluateFlowAccess(route, null)).toEqual({
+        allowed: true,
+        redirectTo: null,
+        reason: "allowed",
+      });
     }
   });
 
