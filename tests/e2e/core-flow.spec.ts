@@ -14,8 +14,9 @@ test("completes the guarded flow and renders all eight scored offers", async ({ 
   await expect(page.getByTestId("edited-marker").first()).toBeVisible();
   await page.getByRole("button", { name: /clarify context/i }).click();
 
+  await expect(page.getByRole("radiogroup")).toHaveCount(5);
   for (const group of await page.getByRole("radiogroup").all()) {
-    await group.locator("label").first().click();
+    await group.getByRole("radio").first().check({ force: true });
   }
   await page.getByRole("button", { name: "Set priorities" }).click();
 

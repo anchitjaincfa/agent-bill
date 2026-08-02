@@ -56,7 +56,7 @@ export function FlowShell({ route, children }: { route: AppRoute; children: Reac
         {notice ? <Callout role="status" tone={storageStatus === "unavailable" ? "caution" : "info"} className="mb-6" data-testid="flow-notice">{notice}</Callout> : null}
         {children}
       </main>
-      <footer className="border-t border-white/10 px-4 py-8 text-center text-xs leading-5 text-slate-500">
+      <footer className="border-t border-white/10 px-4 py-8 text-center text-xs leading-5 text-slate-400">
         Built to make the ordering legible: your choices, the sample inputs, and every scored factor stay visible.
       </footer>
     </div>

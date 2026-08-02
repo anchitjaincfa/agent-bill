@@ -10,17 +10,7 @@ export const disclosureTestIds = [
 ] as const;
 
 export async function stabilizeVisuals(page: Page): Promise<void> {
-  await page.addStyleTag({
-    content: `
-      *, *::before, *::after {
-        animation-duration: 0s !important;
-        animation-delay: 0s !important;
-        caret-color: transparent !important;
-        scroll-behavior: auto !important;
-        transition-duration: 0s !important;
-      }
-    `,
-  });
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.evaluate(async () => {
     await document.fonts.ready;
   });

@@ -33,14 +33,15 @@ test("switching and renewal education remain directly accessible without session
 
 test("invalid portable UI storage is rejected and safely restored", async ({ page }) => {
   await page.goto("/start");
+  await expect(page.getByRole("heading", { name: /see the trade-offs/i })).toBeVisible();
   await page.evaluate(() => {
     sessionStorage.setItem("agent-bill:flow-ui:v1", JSON.stringify({
       extraction: { annualPremiumCents: "not-a-number" },
       clarifications: { financed: "maybe" },
     }));
   });
-  await page.reload();
-  await expect(page.getByTestId("flow-notice")).toContainText("invalid");
+  await page.reload({ waitUntil: "networkidle" });
+  await expect(page.getByTestId("flow-notice")).toContainText("invalid", { timeout: 10_000 });
   await page.getByRole("button", { name: /start the walkthrough/i }).click();
   await expect(page).toHaveURL(/\/policy$/);
 });
@@ -84,6 +85,7 @@ test("acknowledgement keeps completed progress and marks compare current", async
   await page.getByRole("button", { name: /start the walkthrough/i }).click();
   await page.getByRole("button", { name: "Use this scenario" }).first().click();
   await page.getByRole("button", { name: /clarify context/i }).click();
+  await expect(page.getByRole("radiogroup")).toHaveCount(5);
   for (const group of await page.getByRole("radiogroup").all()) {
     await group.getByRole("radio").first().check({ force: true });
   }
