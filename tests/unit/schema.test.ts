@@ -62,7 +62,7 @@ describe("strict domain schemas", () => {
       PolicySchema.parse({ ...COMPARISON_OFFERS[0]!, unexpected: true })
     ).toThrow();
 
-    const { gap: _gap, ...missingGap } = COMPARISON_OFFERS[0]!.coverages;
+    const missingGap = Object.fromEntries(\n      Object.entries(COMPARISON_OFFERS[0]!.coverages).filter(\n        ([key]) => key !== "gap"\n      )\n    );
     expect(() =>
       PolicySchema.parse({ ...COMPARISON_OFFERS[0]!, coverages: missingGap })
     ).toThrow();
