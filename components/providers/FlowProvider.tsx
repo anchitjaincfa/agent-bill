@@ -23,6 +23,7 @@ import {
   loadUserState,
   saveUserState,
 } from "@/lib/storage";
+import { CoverageKeySchema } from "@/lib/schema";
 import type {
   ComparisonOfferId,
   CoverageKey,
@@ -108,7 +109,7 @@ const ExtractedPolicySchema = z.object({
   deductibleCents: z.number().int().nonnegative(),
   annualPremiumEdited: z.boolean(),
   deductibleEdited: z.boolean(),
-  terms: z.record(z.enum(COVERAGE_KEYS), ExtractedTermSchema),
+  terms: z.record(CoverageKeySchema, ExtractedTermSchema),
 }).strict();
 const ClarificationsSchema = z.object({
   financed: z.enum(["yes", "no"]).optional(),
