@@ -2,7 +2,7 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "./cn";
 
 export type CalloutTone = "info" | "caution" | "success" | "critical";
-export interface CalloutProps extends HTMLAttributes<HTMLDivElement> {
+export interface CalloutProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
   tone?: CalloutTone;
   title?: ReactNode;
   icon?: ReactNode;
