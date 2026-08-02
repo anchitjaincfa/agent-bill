@@ -24,3 +24,7 @@ The current GitHub plan does not accept CodeQL uploads for this private reposito
 Before a release merge, a reviewer must download the SARIF artifact, confirm there are no unresolved release-blocking results, and record that manual gate in the pull request. If the repository plan later supports private code scanning, enable SARIF upload and replace this manual limitation with the native required check.
 
 Dependency installation is locked, uses `npm ci --ignore-scripts`, verifies registry signatures, and blocks known high-severity production dependency advisories. Browser CI also asserts that representative journeys make no cross-origin requests.
+
+## Manual merge gate
+
+Branch protection for this private repository is unavailable on the current GitHub plan. Until the plan supports it, the release owner must manually verify CI Validate, Chromium end-to-end and accessibility, CodeQL analysis plus SARIF review, Vercel deployment, and the independent reviewer verdict before merging. This manual process is an explicit limitation, not equivalent enforcement to protected required checks.

@@ -47,7 +47,7 @@ Accepted:
   2. offer-card badge;
   3. compare acknowledgement;
   4. score explainer;
-- print watermark is channel 2 rendered through print media, not a fifth channel;
+- offer-card badge remains visible through print media; there is no fifth channel or standalone watermark overlay;
 - no operations dashboard;
 - blueprint stays footer-only with explicit "none selected" and "not built" tokens;
 - renewal is timing-only and switching stays generic;
