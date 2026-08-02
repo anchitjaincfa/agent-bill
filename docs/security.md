@@ -12,7 +12,7 @@ The application starts with:
 
 - per-request nonces and a restrictive Content Security Policy;
 - no search indexing, analytics, cookies, or outbound browser calls;
-- browser hardening headers and no-store responses;
+- browser hardening headers and no-store document responses;
 - strict TypeScript, lint, unit-test, build, and CodeQL checks.
 
 Any relaxation of these controls requires explicit review. Secrets belong in the deployment platform's encrypted environment configuration and must never use a `NEXT_PUBLIC_` prefix unless they are intentionally public.

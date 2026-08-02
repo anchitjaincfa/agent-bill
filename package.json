@@ -9,7 +9,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "next typegen && tsc --version && tsc --noEmit",
+    "typecheck": "next typegen && node node_modules/@typescript/native/bin/tsc --version && node node_modules/@typescript/native/bin/tsc --noEmit",
     "test:unit": "vitest run",
     "test:unit:watch": "vitest",
     "test:e2e": "playwright test"
@@ -20,6 +20,7 @@
     "react-dom": "19.2.8"
   },
   "devDependencies": {
+    "@eslint/compat": "2.1.0",
     "@playwright/test": "1.62.1",
     "@tailwindcss/postcss": "4.3.3",
     "@types/node": "26.1.2",
