@@ -18,7 +18,9 @@ const STEPS: ReadonlyArray<{ href: AppRoute; label: string }> = [
 
 export function FlowShell({ route, children }: { route: AppRoute; children: ReactNode }) {
   const { notice, storageStatus, state } = useFlow();
-  const currentIndex = STEPS.findIndex((step) => route === step.href || (route.startsWith("/offer/") && step.href === "/compare"));
+  const currentIndex = route === "/acknowledge"
+    ? STEPS.findIndex((step) => step.href === "/compare")
+    : STEPS.findIndex((step) => route === step.href || (route.startsWith("/offer/") && step.href === "/compare"));
 
   return (
     <div className="min-h-dvh bg-slate-950 text-slate-950">

@@ -348,8 +348,8 @@ export function FlowProvider({ children }: { children: ReactNode }) {
         const next = {
           ...existing,
           present: value === "yes",
-          limitCents: value === "yes" ? existing.limitCents : null,
-          deductibleCents: value === "yes" ? existing.deductibleCents : null,
+          limitCents: existing.limitCents,
+          deductibleCents: existing.deductibleCents,
         };
         const edited = !original || next.present !== original.present || next.limitCents !== original.limitCents || next.deductibleCents !== original.deductibleCents;
         return { ...current, terms: { ...current.terms, [coverage]: { ...next, edited } } };

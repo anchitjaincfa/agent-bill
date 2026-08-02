@@ -194,7 +194,7 @@ function ExtractionReview() {
           return (
             <Card key={key} className={term.edited ? "border-blue-300" : undefined}>
               <CardBody className="grid gap-4 pt-5 md:grid-cols-[1.25fr_1fr_1fr] md:items-end">
-                <label className="flex min-h-11 cursor-pointer items-center gap-3"><input type="checkbox" checked={term.present} onChange={(event) => updateTerm(key, { present: event.currentTarget.checked, limitCents: event.currentTarget.checked ? term.limitCents : null, deductibleCents: event.currentTarget.checked ? term.deductibleCents : null })} className="size-5 accent-slate-950" /><span><span className="block font-bold">{COVERAGE_LABELS[key]}</span>{marker(term.edited)}</span></label>
+                <label className="flex min-h-11 cursor-pointer items-center gap-3"><input type="checkbox" checked={term.present} onChange={(event) => updateTerm(key, { present: event.currentTarget.checked, limitCents: term.limitCents, deductibleCents: term.deductibleCents })} className="size-5 accent-slate-950" /><span><span className="block font-bold">{COVERAGE_LABELS[key]}</span>{marker(term.edited)}</span></label>
                 <label className="space-y-2 text-sm font-bold"><span>Coverage limit</span><span className="relative block"><span className="absolute left-3 top-2.5 text-slate-500">$</span><input aria-label={`${COVERAGE_LABELS[key]} limit`} type="number" min="0" step="500" disabled={!term.present} placeholder="Not specified" className={`${controlClassName} pl-7`} value={inputDollars(term.limitCents)} onChange={(event) => updateTerm(key, { limitCents: event.currentTarget.value ? Number(event.currentTarget.value) * 100 : null })} /></span></label>
                 <label className="space-y-2 text-sm font-bold"><span>Coverage deductible</span><span className="relative block"><span className="absolute left-3 top-2.5 text-slate-500">$</span><input aria-label={`${COVERAGE_LABELS[key]} deductible`} type="number" min="0" step="50" disabled={!term.present} placeholder="Not specified" className={`${controlClassName} pl-7`} value={inputDollars(term.deductibleCents)} onChange={(event) => updateTerm(key, { deductibleCents: event.currentTarget.value ? Number(event.currentTarget.value) * 100 : null })} /></span></label>
               </CardBody>
@@ -281,10 +281,10 @@ function Acknowledge() {
 function EdgeState({ state }: { state: string | null }) {
   if (!state) return null;
   const messages: Record<string, string> = {
-    "all-zero": "All active weights are zero. The ranking engine falls back to equal effective weights and says so here.",
-    "ties": "Tie audit mode: equal totals use lower annual premium, then stable offer ID, so refreshes do not reshuffle the order.",
-    "storage-unavailable": "Storage-unavailable preview: the flow remains usable in memory and explains the refresh/export limitation.",
-    "zero-must-have": "Zero must-haves selected: coverage match is inactive and contributes no score.",
+    "all-zero": "All-zero-weight explanation: when every active requested weight is zero, the ranking engine uses equal effective weights.",
+    "ties": "Tie rule: if two totals are equal, lower annual premium and then stable offer ID determine the order.",
+    "storage-unavailable": "Storage fallback explanation: if browser storage is unavailable, the flow stays usable in memory and explains refresh and export limits.",
+    "zero-must-have": "Zero-must-have explanation: when none are selected, coverage match is inactive and contributes no score.",
   };
   return messages[state] ? <Callout tone="info" className="mb-6" data-testid={`edge-${state}`}>{messages[state]}</Callout> : null;
 }
@@ -357,7 +357,7 @@ function Switching() {
         ["2", "Confirm binding", "Get explicit confirmation from the replacement carrier and record the effective timestamp."],
         ["3", "Prevent a gap", "Align the old cancellation after the new effective timestamp, accounting for time zones."],
         ["4", "Keep evidence", "Save confirmations, payment receipts, ID cards, and the old-policy cancellation record."],
-      ].map(([number,title,text]) => <Card key={number}><CardHeader><span className="text-3xl font-black text-emerald-700">{number}</span><h2 className="text-xl font-black">{title}</h2></CardHeader><CardBody><p className="text-sm leading-6 text-slate-600">{text}</p></CardBody></Card>)}</ol>
+      ].map(([number,title,text]) => <li key={number}><Card><CardHeader><span className="text-3xl font-black text-emerald-700">{number}</span><h2 className="text-xl font-black">{title}</h2></CardHeader><CardBody><p className="text-sm leading-6 text-slate-600">{text}</p></CardBody></Card></li>)}</ol>
       <div className="mt-6 flex justify-end"><Link href="/renewal" className="inline-flex min-h-12 items-center rounded-xl bg-white px-5 py-2.5 font-bold text-slate-950">Review renewal timing →</Link></div>
     </>
   );

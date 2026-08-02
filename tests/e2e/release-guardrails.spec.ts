@@ -62,3 +62,39 @@ test("representative browsing issues no cross-origin request or websocket", asyn
 
   expect([...external], `Unexpected outbound traffic: ${[...external].join(", ")}`).toEqual([]);
 });
+
+test("coverage terms survive an off-on correction cycle", async ({ page }) => {
+  await page.goto("/start");
+  await page.getByRole("button", { name: /start the walkthrough/i }).click();
+  await page.getByRole("button", { name: "Use this scenario" }).first().click();
+
+  const limit = page.getByLabel("Bodily injury liability limit");
+  const original = await limit.inputValue();
+  expect(original).not.toBe("");
+  const present = page.getByRole("checkbox", { name: /Bodily injury liability/i });
+  await present.uncheck();
+  await expect(limit).toBeDisabled();
+  await present.check();
+  await expect(limit).toBeEnabled();
+  await expect(limit).toHaveValue(original);
+});
+
+test("acknowledgement keeps completed progress and marks compare current", async ({ page }) => {
+  await page.goto("/start");
+  await page.getByRole("button", { name: /start the walkthrough/i }).click();
+  await page.getByRole("button", { name: "Use this scenario" }).first().click();
+  await page.getByRole("button", { name: /clarify context/i }).click();
+  for (const group of await page.getByRole("radiogroup").all()) {
+    await group.getByRole("radio").first().check({ force: true });
+  }
+  await page.getByRole("button", { name: "Set priorities" }).click();
+  const groups = page.locator("fieldset").filter({ has: page.locator("input[name^='rank-']") });
+  await groups.nth(0).getByText("1st", { exact: true }).click();
+  await groups.nth(1).getByText("2nd", { exact: true }).click();
+  await groups.nth(2).getByText("3rd", { exact: true }).click();
+  await page.getByRole("button", { name: "Review acknowledgement" }).click();
+
+  const progress = page.getByRole("list", { name: "Comparison progress" });
+  await expect(progress.getByRole("listitem").filter({ hasText: "Priorities" })).toContainText("✓");
+  await expect(progress.getByRole("listitem").filter({ hasText: "Compare" })).toHaveAttribute("aria-current", "step");
+});
